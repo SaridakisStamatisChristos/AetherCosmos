@@ -9,4 +9,4 @@ from .astronomy import query_ephemeris, observe_sky
 __all__ = ["Body","Epoch","Frame","Project","SolverConfig","validate_project","load_project",
            "save_project","RunResult","CancelToken","simulate","export_run","orbital_elements",
            "elements_to_state","list_experiments","run_experiment","query_ephemeris","observe_sky"]
-__version__ = "0.1.0.dev0"
+__version__ = "1.0.0rc1"

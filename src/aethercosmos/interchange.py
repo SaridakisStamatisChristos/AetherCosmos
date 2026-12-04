@@ -10,8 +10,9 @@ from .storage import atomic_write
 
 
 def trajectory_envelope(run):
+    from . import __version__
     return {"schema":"aether.trajectory.v1","producer":"aethercosmos",
-        "producer_version":"0.1.0.dev0","run_id":run.run_id,"run_hash":run.content_hash,
+        "producer_version":__version__,"run_id":run.run_id,"run_hash":run.content_hash,
         "project_hash":run.project.physics_hash,"status":run.status,
         "frame":run.project.data["frame"],"epoch":run.project.data["epoch"],
         "units":{"position":"m","velocity":"m/s","time":"s"},
@@ -42,6 +43,9 @@ def load_exchange(path,expected_frame=None):
     r=load_bundle(root)
     expected=trajectory_envelope(r)
     for key,value in expected.items():
+        # The schema is unchanged; preserve compatibility with the earlier development producer.
+        if key=="producer_version" and raw.get(key) in {"0.1.0.dev0",value}:
+            continue
         if raw.get(key)!=value:
             raise ValidationError("exchange."+key,"identity","inconsistent exchange envelope")
     if raw.get("states_sha256")!=sha(root/"states.npz") or raw.get("manifest_sha256")!=sha(root/"manifest.json"):

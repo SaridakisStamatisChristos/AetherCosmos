@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0rc1",
+  "branch": "implementation/v1.0-campaigns-a-f",
+  "qualified_predecessor": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+  "qualification_run": 47362255321,
+  "scoped_run": 47362255311,
+  "master_spec_blob": "4e49f0fb1b1ed5137f2bd49da3b3cbc82ffaed62",
+  "future_groups": 30,
+  "status": "RC packaging; verify own revision before merge",
+  "authority": "Owner requested regular merge, MIT source license selected under delegated choice; no separate release publication requested",
+  "open": [
+    "Formal atomic 30/30 acceptance",
+    "Reference desktop performance and Windows 3.11 hosted median FPS miss",
+    "Native binary redistribution review",
+    "Remaining visual and interaction polish"
+  ]
+}

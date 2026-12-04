@@ -15,6 +15,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos A campaign",
@@ -23,7 +30,7 @@
       "locks/",
       "scripts/fresh_wheel.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-A2",
@@ -41,6 +48,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos A campaign",
@@ -49,7 +63,7 @@
       "src/aethercosmos/models.py",
       "tests/test_closure_core.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-A3",
@@ -67,6 +81,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos A campaign",
@@ -74,7 +95,7 @@
       "src/aethercosmos/storage.py",
       "tests/test_closure_core.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-A4",
@@ -92,6 +113,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos A campaign",
@@ -99,7 +127,7 @@
       "src/aethercosmos/math3d.py",
       "tests/test_scientific_acceptance.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-A5",
@@ -117,6 +145,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos A campaign",
@@ -125,7 +160,7 @@
       "src/aethercosmos/bundle.py",
       "tests/test_closure_core.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-B1",
@@ -143,6 +178,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos B campaign",
@@ -150,7 +192,7 @@
       "src/aethercosmos/elements.py",
       "tests/test_dynamics.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-B2",
@@ -168,6 +210,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos B campaign",
@@ -175,7 +224,7 @@
       "src/aethercosmos/elements.py",
       "tests/test_dynamics.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-B3",
@@ -193,6 +242,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos B campaign",
@@ -200,7 +256,7 @@
       "src/aethercosmos/integrators.py",
       "tests/test_scientific_acceptance.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-B4",
@@ -218,6 +274,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos B campaign",
@@ -225,7 +288,7 @@
       "src/aethercosmos/integrators.py",
       "tests/test_closure_core.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-B5",
@@ -243,6 +306,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos B campaign",
@@ -250,7 +320,7 @@
       "src/aethercosmos/experiments.py",
       "tests/test_experiments.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-C1",
@@ -268,6 +338,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos C campaign",
@@ -275,7 +352,7 @@
       "src/aethercosmos/forces.py",
       "tests/test_closure_core.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-C2",
@@ -293,6 +370,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos C campaign",
@@ -300,7 +384,7 @@
       "src/aethercosmos/forces.py",
       "tests/test_scientific_acceptance.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-C3",
@@ -318,6 +402,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos C campaign",
@@ -325,7 +416,7 @@
       "src/aethercosmos/integrators.py",
       "tests/test_scientific_acceptance.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-C4",
@@ -343,6 +434,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos C campaign",
@@ -350,7 +448,7 @@
       "src/aethercosmos/experiments.py",
       "tests/test_closure_core.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-C5",
@@ -368,6 +466,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos C campaign",
@@ -376,7 +481,7 @@
       "src/aethercosmos/cli.py",
       "tests/test_closure_core.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-D1",
@@ -394,6 +499,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos D campaign",
@@ -401,7 +513,7 @@
       "src/aethercosmos/astronomy.py",
       "tests/test_astronomy_closure.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-D2",
@@ -425,6 +537,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos D campaign",
@@ -432,7 +551,7 @@
       "src/aethercosmos/astronomy.py",
       "tests/test_horizons_pinned.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-D3",
@@ -456,6 +575,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos D campaign",
@@ -463,7 +589,7 @@
       "src/aethercosmos/astronomy.py",
       "tests/test_horizons_pinned.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-D4",
@@ -481,6 +607,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos D campaign",
@@ -488,7 +621,7 @@
       "src/aethercosmos/local_table.py",
       "tests/test_local_table.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-D5",
@@ -512,6 +645,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos D campaign",
@@ -519,7 +659,7 @@
       "src/aethercosmos/experiments.py",
       "tests/test_astronomy_closure.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-E1",
@@ -537,6 +677,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos E campaign",
@@ -544,7 +691,7 @@
       "src/aethercosmos/studio.py",
       "tests/test_studio_closure.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-E2",
@@ -562,6 +709,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos E campaign",
@@ -569,7 +723,7 @@
       "src/aethercosmos/scene.py",
       "tests/test_scene.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-E3",
@@ -587,6 +741,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos E campaign",
@@ -594,7 +755,7 @@
       "src/aethercosmos/studio.py",
       "scripts/qualify_ui.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-E4",
@@ -612,6 +773,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos E campaign",
@@ -619,7 +787,7 @@
       "src/aethercosmos/studio.py",
       "src/aethercosmos/render.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-E5",
@@ -637,6 +805,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos E campaign",
@@ -644,7 +819,7 @@
       "src/aethercosmos/studio.py",
       "tests/test_closure_core.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-F1",
@@ -662,6 +837,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos F campaign",
@@ -669,7 +851,7 @@
       "src/aethercosmos/bundle.py",
       "tests/test_closure_core.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-F2",
@@ -687,6 +869,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos F campaign",
@@ -694,7 +883,7 @@
       "src/aethercosmos/render.py",
       "scripts/check_video_frames.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-F3",
@@ -712,6 +901,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos F campaign",
@@ -719,7 +915,7 @@
       "src/aethercosmos/interchange.py",
       "tests/test_exports.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-F4",
@@ -737,6 +933,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos F campaign",
@@ -745,7 +948,7 @@
       "scripts/qualify_ui.py",
       "benchmarks/run.py"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-F5",
@@ -763,6 +966,13 @@
         "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
         "run": 47359202211,
         "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
+      },
+      {
+        "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+        "run": 47362255321,
+        "scoped_run": 47362255311,
+        "scope": "93 passed on each scientific lane; four native install/media lanes and benchmark succeeded. Group-level atomic completeness not inferred.",
+        "report": "evidence/releases/f7687a7-qualification.json"
       }
     ],
     "owner": "AetherCosmos F campaign",
@@ -770,7 +980,7 @@
       ".github/workflows/ci.yml",
       "evidence/requirements.json"
     ],
-    "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
+    "open": "RC accepted for consolidation, not 30/30 final certification. See docs/qualification.md and docs/limitations.md for residual acceptance and review gaps."
   },
   {
     "id": "COS-G1",
