@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from aethercosmos import (load_project, validate_project, simulate, orbital_elements,
+from aethercosmos import (load_project, simulate, orbital_elements,
                          elements_to_state, CancelToken)
 from aethercosmos.bundle import save_bundle, load_bundle
 from aethercosmos.elements import elliptic_anomaly, hyperbolic_anomaly, barker_anomaly, analytic_ellipse

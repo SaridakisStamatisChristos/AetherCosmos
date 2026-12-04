@@ -43,9 +43,17 @@ def simulate_dynamics(project,on_progress=None,cancel_token=None):
     if swept_contacts(r,r,pairs):
         raise ValidationError("bodies","initial_contact","initial contact/overlap")
     grid=np.linspace(0,s.duration_s,round(s.duration_s/s.sample_s)+1)
-    times=[]; positions=[]; velocities=[]; rows=[]; events=[]; warnings=[]
+    times=[]
+    positions=[]
+    velocities=[]
+    rows=[]
+    events=[]
+    warnings=[]
     start=time.monotonic()
-    steps=0; nfev=0; status="completed"; reason="requested endpoint"
+    steps=0
+    nfev=0
+    status="completed"
+    reason="requested endpoint"
     initial=None
 
     def append(t,r,v):
@@ -64,7 +72,9 @@ def simulate_dynamics(project,on_progress=None,cancel_token=None):
                 [d0[f"momentum_{k}"] for k in "xyz"])/m.sum()
             row["com_residual_m"]=float(np.linalg.norm(com-expected))
             rows.append({"time_s":float(t),**row})
-        times.append(float(t));positions.append(r.copy());velocities.append(v.copy())
+        times.append(float(t))
+        positions.append(r.copy())
+        velocities.append(v.copy())
 
     def check():
         if cancel_token is not None and cancel_token.cancelled:
@@ -146,7 +156,8 @@ def simulate_dynamics(project,on_progress=None,cancel_token=None):
                     # Chord candidates with no bracket are unresolved; not exhaustive for grazing.
                     scan=np.linspace(left,right,17)
                     states=[dense(t)[:3*n].reshape(n,3) for t in scan]
-                    roots=[]; uncertain=[]
+                    roots=[]
+                    uncertain=[]
                     for i,j,limit in pairs:
                         def guard(t):
                             q=dense(t)[:3*n].reshape(n,3)

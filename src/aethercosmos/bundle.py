@@ -1,6 +1,5 @@
 import csv
 import hashlib
-import io
 import os
 from pathlib import Path
 import shutil
