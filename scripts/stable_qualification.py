@@ -35,7 +35,7 @@ def read(path):
 def collect(root,revision):
     if (root/"tested-revision.txt").read_text(encoding="utf-8").strip()!=revision:
         raise ValueError("stale qualification revision")
-    if git("hash-object",SPEC_PATH)!=SPEC_BLOB:
+    if git("rev-parse","HEAD:"+SPEC_PATH)!=SPEC_BLOB or subprocess.run(["git","diff","--quiet","HEAD","--",SPEC_PATH]).returncode!=0:
         raise ValueError("master specification modified")
     missing=REQUIRED-{p.name for p in root.iterdir() if p.is_file()}
     if missing:
@@ -54,7 +54,7 @@ def collect(root,revision):
     if [x["frame"] for x in checks]!=[0,180,359] or any(x["median_marker_color_error"]>=x["threshold"] for x in checks):
         raise ValueError("decoded-frame evidence failed")
     timing=read(root/"viewport-timing.json")
-    if timing["body_count"]!=16 or timing["trail_limit"]!=2000 or len(timing["frame_ms"])!=60:
+    if timing["body_count"]!=16 or timing["trail_limit"]!=2000 or len(timing["frame_ms"])!=60 or max(timing["actual_vertices"])!=2000 or min(timing["actual_vertices"])<1984:
         raise ValueError("viewport workload drift")
     return {"schema":1,"checkout_revision":revision,"head_revision":os.environ.get("AETHER_HEAD_SHA",revision),
             "spec_blob":SPEC_BLOB,"version":version("aethercosmos"),

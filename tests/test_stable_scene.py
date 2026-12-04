@@ -37,3 +37,12 @@ def test_camera_orthographic_turn_and_near_plane():
     px,_,valid=project_points([[0,0,3.],[0,0,2.]],Camera(yaw=0,pitch=0,projection="perspective"),
                               np.zeros(3),1.,1000,1000)
     assert not valid[0] and valid[1] and np.isfinite(px).all()
+
+
+def test_trail_budget_fills_without_losing_endpoints():
+    run=run_experiment("binary-star",{"steps":512})
+    s=scene_at(run,512,Camera(),640,480,trail_limit=100)
+    assert s["trail_vertices"]==100
+    assert s["trail_sample_indices"][0]==0 and s["trail_sample_indices"][-1]==512
+    assert np.all(np.diff(s["trail_sample_indices"])>0)
+    np.testing.assert_array_equal(s["trails"][-1],s["pixels"])

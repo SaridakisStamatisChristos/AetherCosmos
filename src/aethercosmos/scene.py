@@ -119,10 +119,11 @@ def scene_at(run,index,camera,width,height,*,reference="inertial",trail_limit=20
         raise ValidationError("scene","identity","geometry does not match run and reference")
     r,center,radius=geometry.positions,geometry.center,geometry.radius
     pixels,depth,visible=project_points(r[index],camera,center,radius,width,height)
-    stride=max(1,math.ceil((index+1)*len(run.body_ids)/max(1,trail_limit)))
-    sampled=list(range(0,index+1,stride)) if show_trails else []
-    if show_trails and sampled[-1]!=index:
-        sampled.append(index)
+    if type(trail_limit) is not int or trail_limit<len(run.body_ids):
+        raise ValidationError("scene","trail_limit","budget must fit at least one sample for all bodies")
+    count=min(index+1,trail_limit//len(run.body_ids))
+    sampled=(np.linspace(0,index,count,dtype=int) if count>1 else np.array([index])) if show_trails else np.empty(0,dtype=int)
+    stride=max(1,math.ceil((index+1)/count))
     trails,_,trail_visible=project_points(r[sampled],camera,center,radius,width,height)
     axes=np.stack((center,center+[radius*.25,0,0],center+[0,radius*.25,0],center+[0,0,radius*.25]))
     axis_px,_,axis_visible=project_points(axes,camera,center,radius,width,height)
@@ -130,7 +131,7 @@ def scene_at(run,index,camera,width,height,*,reference="inertial",trail_limit=20
     if run.velocity_m_s is not None and (show_velocity or show_acceleration):
         velocity=run.velocity_m_s[index].copy() if show_velocity else None
         acceleration=None
-        if show_acceleration and run.project.data["mode"]=="dynamics" and run.project.solver.kind!="inertial":
+        if show_acceleration and run.project.solver is not None and run.project.solver.kind!="inertial":
             acceleration=accelerations(run.position_m[index],
                 np.array([b.mass_kg for b in run.project.bodies]),run.project.gravity)
         for label,v in (("velocity",velocity),("acceleration",acceleration)):
@@ -149,7 +150,7 @@ def scene_at(run,index,camera,width,height,*,reference="inertial",trail_limit=20
             "trail_visible":trail_visible,"radius_m":radius,"center":center,"axis_px":axis_px,
             "axis_visible":axis_visible,"vectors":vectors,
             "order":sorted(range(len(run.body_ids)),key=lambda i:(depth[i],run.body_ids[i])),
-            "display_stride":stride}
+            "display_stride":stride,"trail_sample_indices":sampled,"trail_vertices":int(trails.shape[0]*trails.shape[1])}
 
 
 def sky_rows(run,index):

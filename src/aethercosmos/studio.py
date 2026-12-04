@@ -22,7 +22,7 @@ from .errors import MissingCapability
 from .experiments import build_experiment,experiment_info,list_experiments,sweep
 from .models import strict_loads,validate_project
 from .result import CancelToken
-from .scene import Camera,PALETTE,scene_at,sky_rows,sky_point,prepare_scene
+from .scene import Camera,PALETTE,scene_at,sky_point,prepare_scene
 from .sdk import simulate
 from .storage import load_project,save_project
 
@@ -69,6 +69,9 @@ class Viewport(QWidget):
         self.show_below=False
         self.light=False
         self.sky=False
+        self.mode=None
+        self.site={}
+        self.sky_by_time={}
         self.last=None
         self.selection=None
         self.scene=None
@@ -81,7 +84,14 @@ class Viewport(QWidget):
         self.scene=None
         self.index=0
         self.selection=None
-        self.sky=run.project.data["mode"]=="observation" if run else False
+        raw=run.project.data if run is not None else {}
+        self.mode=raw.get("mode")
+        self.site=raw.get("observer",{})
+        self.sky=self.mode=="observation"
+        self.sky_by_time={}
+        if self.sky:
+            for row in run.diagnostics:
+                self.sky_by_time.setdefault(row["time_s"],[]).append(row)
         self.update()
 
     def paintEvent(self,event):
@@ -101,7 +111,7 @@ class Viewport(QWidget):
         w,h=self.width(),self.height()
         run=self.run
         t=float(run.time_s[self.index])
-        mode=run.project.data["mode"]
+        mode=self.mode
         if self.sky:
             p.setPen(QPen(grid,1))
             radius=.42*min(w,h)
@@ -112,7 +122,7 @@ class Viewport(QWidget):
                               ("S",w/2,h/2+radius+16),("W",w/2-radius-20,h/2)):
                 p.setPen(ink)
                 p.drawText(QPointF(x,y),label)
-            for row in sky_rows(run,self.index):
+            for row in self.sky_by_time.get(t,()):
                 if row["altitude_rad"]<0 and not self.show_below:
                     continue
                 xy=sky_point(row["azimuth_rad"],row["altitude_rad"],w,h)
@@ -127,7 +137,7 @@ class Viewport(QWidget):
                 p.drawText(QPointF(xy[0]+8,xy[1]-8),row["body_id"])
             p.setPen(ink)
             p.drawText(12,21,"Apparent local sky · azimuth east of north · zero refraction")
-            site=run.project.data["observer"]
+            site=self.site
             p.drawText(12,39,f"Site {site['lat_deg']:.3f}°, {site['lon_deg']:.3f}° · {site.get('height_m',0):.0f} m")
         else:
             if self.geometry is None or self.geometry.run is not run or self.geometry.reference!=self.reference:
@@ -235,6 +245,7 @@ class Studio(QMainWindow):
         self.revision=0
         self.saved_text=""
         self.active=None
+        self.inspection_cache=None
         self.previous=None
         self.history=[]
         self.future=None
@@ -431,6 +442,7 @@ class Studio(QMainWindow):
             self.previous=self.active
             self.viewport.set_run(None)
             self.active=None
+            self.inspection_cache=None
             self.refresh_plot()
         try:
             self.current_project()
@@ -665,7 +677,9 @@ class Studio(QMainWindow):
             self.previous=self.active
         previous_mode=self.active.project.data["mode"] if self.active is not None else None
         self.active=r
-        mode=r.project.data["mode"]
+        raw=r.project.data
+        self.inspection_cache=(raw,r.metadata,r.warnings,r.events,r.diagnostics)
+        mode=raw["mode"]
         if previous_mode!=mode or self.plot_kind.currentText()=="Sweep error":
             self.plot_kind.blockSignals(True)
             self.plot_kind.setCurrentText("Altitude" if mode=="observation" else "Position X" if mode=="ephemeris" else "Speed")
@@ -703,17 +717,18 @@ class Studio(QMainWindow):
         self.viewport.update()
         r=self.active
         self.cursor.setPos(float(r.time_s[i]))
-        info={"mode":r.project.data["mode"],"status":r.status,"time_s":float(r.time_s[i]),
-              "frame":r.project.data["frame"],"epoch":r.project.data["epoch"],
-              "metadata":r.metadata,"warnings":r.warnings,"events":r.events,
-              "experiment":r.project.data.get("provenance",{}),"measured":self.measured}
+        raw,metadata,warnings,events,diagnostics=self.inspection_cache
+        info={"mode":raw["mode"],"status":r.status,"time_s":float(r.time_s[i]),
+              "frame":raw["frame"],"epoch":raw["epoch"],
+              "metadata":metadata,"warnings":warnings,"events":events,
+              "experiment":raw.get("provenance",{}),"measured":self.measured}
         j=self.viewport.selection if self.viewport.selection is not None else 0
         j=min(j,len(r.body_ids)-1)
         info["body"]=r.body_ids[j]
         info["position_m"]=r.position_m[i,j].tolist()
         if r.velocity_m_s is not None:
             info["velocity_m_s"]=r.velocity_m_s[i,j].tolist()
-        if r.project.data["mode"]=="dynamics" and len(r.body_ids)>1 and r.velocity_m_s is not None:
+        if raw["mode"]=="dynamics" and len(r.body_ids)>1 and r.velocity_m_s is not None:
             k=0 if j!=0 else 1
             mu=r.project.gravity*(r.project.bodies[j].mass_kg+r.project.bodies[k].mass_kg)
             if mu>0:
@@ -722,10 +737,10 @@ class Studio(QMainWindow):
                        r.velocity_m_s[i,j]-r.velocity_m_s[i,k],mu)
                 except ValueError as exc:
                     info["elements_unavailable"]=str(exc)
-            if i<len(r.diagnostics):
-                info["diagnostics"]=r.diagnostics[i]
-        elif r.project.data["mode"]=="observation":
-            info["sky"]=sky_rows(r,i)
+            if i<len(diagnostics):
+                info["diagnostics"]=diagnostics[i]
+        elif raw["mode"]=="observation":
+            info["sky"]=self.viewport.sky_by_time.get(float(r.time_s[i]),[])
         self.inspector.setPlainText(json.dumps(info,indent=2,ensure_ascii=False))
 
     def refresh_plot(self,*args):
