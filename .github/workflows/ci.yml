@@ -100,6 +100,8 @@ jobs:
           cat qualification/benchmark.json
           python -m benchmarks.scene > qualification/scene-benchmark.json
           cat qualification/scene-benchmark.json
+          python -m benchmarks.reference_workloads > qualification/reference-workloads.json
+          cat qualification/reference-workloads.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -65,7 +65,7 @@ def collect(root,revision):
             "status":"CI_OBSERVED_NOT_ATOMIC_SIGNOFF"}
 
 
-def validate_signoff(ledger,signoff,revision):
+def validate_signoff(ledger,signoff,revision,artifact_root=None):
     """Manual independent review is a separate evidence input; no inferred PASS."""
     if signoff.get("revision")!=revision or signoff.get("spec_blob")!=SPEC_BLOB:
         raise ValueError("stale signoff or specification")
@@ -74,14 +74,33 @@ def validate_signoff(ledger,signoff,revision):
     ids=[a.get("id") for a in rows]
     if len(ids)!=len(set(ids)) or set(ids)!=expected:
         raise ValueError("missing, duplicate or unexpected atomic requirements")
+    def verify_evidence(e):
+        if e.get("revision")!=revision or not e.get("observation"):
+            return False
+        checksum=e.get("artifact_sha256")
+        if not isinstance(checksum,str) or len(checksum)!=64 or any(c not in "0123456789abcdef" for c in checksum):
+            return False
+        if artifact_root is not None:
+            path=Path(e.get("artifact",""))
+            if path.is_absolute() or ".." in path.parts or not path.parts:
+                return False
+            root=Path(artifact_root).resolve()
+            target=(root/path).resolve()
+            if not target.is_relative_to(root) or not target.is_file() or digest(target)!=checksum:
+                return False
+        return True
     for a in rows:
         if a.get("status")!="VERIFIED" or not a.get("reviewer") or not a.get("evidence"):
             raise ValueError(f"unverified requirement {a.get('id')}")
-        if any(e.get("revision")!=revision or not e.get("artifact_sha256") or
-               not e.get("observation") for e in a["evidence"]):
+        if not all(verify_evidence(e) for e in a["evidence"]):
             raise ValueError(f"stale or absent evidence {a.get('id')}")
     if not signoff.get("reference_desktop_report") or not signoff.get("independent_review_report"):
         raise ValueError("missing reference desktop or independent review")
+    if artifact_root is not None:
+        for name in ("reference_desktop_report","independent_review_report"):
+            entry=signoff[name]
+            if not isinstance(entry,dict) or not verify_evidence(entry):
+                raise ValueError(f"invalid or missing actual {name}")
     return True
 
 
@@ -89,10 +108,13 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--root",type=Path,default=Path("qualification"))
     parser.add_argument("--signoff",type=Path)
+    parser.add_argument("--artifact-root",type=Path)
     args=parser.parse_args()
     revision=git("rev-parse","HEAD")
     if args.signoff:
-        validate_signoff(read(Path("evidence/stable/contracts.json")),read(args.signoff),revision)
+        if args.artifact_root is None:
+            parser.error("--signoff requires --artifact-root with actual reviewed evidence bytes")
+        validate_signoff(read(Path("evidence/stable/contracts.json")),read(args.signoff),revision,args.artifact_root)
         print("Atomic signoff structurally complete; inspect actual evidence before release.")
     else:
         report=collect(args.root,revision)

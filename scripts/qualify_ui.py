@@ -15,7 +15,7 @@ from benchmarks.run import workload
 
 
 def main():
-    out=Path("qualification")
+    out=Path(os.environ.get("AETHER_QUALIFICATION_DIR","qualification"))
     out.mkdir(exist_ok=True)
     app=QApplication.instance() or QApplication([])
     scale=os.environ.get("QT_SCALE_FACTOR","1")

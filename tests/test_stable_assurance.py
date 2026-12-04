@@ -27,3 +27,19 @@ def test_signoff_rejects_missing_stale_and_duplicate_evidence():
             bad["atoms"][0]["reviewer"]=""
         with pytest.raises(ValueError):
             validate_signoff(ledger,bad,revision)
+
+
+def test_signoff_rechecks_actual_artifact_bytes(tmp_path):
+    import hashlib
+    p=tmp_path/"report.json"
+    p.write_text("{}")
+    rev="d"*40
+    ref={"revision":rev,"artifact":"report.json","artifact_sha256":hashlib.sha256(p.read_bytes()).hexdigest(),
+         "observation":"synthetic verification fixture"}
+    ledger={"groups":[{"acceptance_atoms":[{"id":"COS-A1.1"}]}]}
+    data={"revision":rev,"spec_blob":SPEC_BLOB,"reference_desktop_report":ref,"independent_review_report":ref,
+          "atoms":[{"id":"COS-A1.1","status":"VERIFIED","reviewer":"fixture","evidence":[ref]}]}
+    assert validate_signoff(ledger,data,rev,tmp_path)
+    p.write_text("changed")
+    with pytest.raises(ValueError):
+        validate_signoff(ledger,data,rev,tmp_path)
