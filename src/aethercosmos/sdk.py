@@ -7,8 +7,8 @@ def simulate(project,on_progress=None,cancel_token=None):
     p=validate_project(project)
     if p.data["mode"]=="dynamics":
         return simulate_dynamics(p,on_progress,cancel_token)
-    from .errors import MissingCapability
-    raise MissingCapability("astronomy adapter not yet implemented on this candidate")
+    from .astronomy import simulate_astronomy
+    return simulate_astronomy(p,on_progress,cancel_token)
 
 
 def export_run(run,destination,formats=("csv","npz")):

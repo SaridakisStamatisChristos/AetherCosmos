@@ -65,6 +65,18 @@ def main(argv=None):
     ex.add_argument("run")
     ex.add_argument("--out",required=True)
     ex.add_argument("--format",default="csv,npz")
+    for mode in ("ephemeris","sky"):
+        a=subs.add_parser(mode)
+        a.add_argument("--target",action="append",required=True)
+        a.add_argument("--epoch",required=True)
+        a.add_argument("--scale",choices=["utc","tai","tt","tdb","ut1"],required=True)
+        a.add_argument("--out",required=True)
+        if mode=="ephemeris":
+            a.add_argument("--center",choices=["ssb","sun","earth"],default="ssb")
+        else:
+            a.add_argument("--lat",type=float,required=True)
+            a.add_argument("--lon",type=float,required=True)
+            a.add_argument("--height",type=float,default=0.)
     args=parser.parse_args(argv)
     try:
         if args.command=="doctor":
@@ -78,6 +90,20 @@ def main(argv=None):
             save_bundle(run,args.out)
             emit({"status":run.status,"hash":run.content_hash,"out":args.out,"metadata":run.metadata})
             return run_exit(run,args.allow_event)
+        elif args.command in {"ephemeris","sky"}:
+            sky=args.command=="sky"
+            raw={"schema_version":1,"project_id":args.command,"title":args.command,
+                 "mode":"observation" if sky else "ephemeris",
+                 "epoch":{"kind":"astronomical","scale":args.scale,"iso":args.epoch},
+                 "frame":{"axes":"GCRS" if sky else "ICRS","origin":"observer" if sky else args.center,
+                          "handedness":"right","position_type":"apparent" if sky else "geometric"},
+                 "provider":"builtin","targets":args.target,"times_s":[0.]}
+            if sky:
+                raw["observer"]={"lat_deg":args.lat,"lon_deg":args.lon,"height_m":args.height}
+            run=simulate(raw)
+            save_bundle(run,args.out)
+            emit({"status":run.status,"hash":run.content_hash,"metadata":run.metadata})
+            return run_exit(run)
         elif args.command=="inspect":
             r=load_bundle(args.run)
             emit({"status":r.status,"run_hash":r.content_hash,"samples":len(r.time_s),"body_ids":r.body_ids,"metadata":r.metadata})

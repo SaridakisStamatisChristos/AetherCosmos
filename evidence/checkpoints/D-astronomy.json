@@ -1,0 +1,12 @@
+{
+  "branch": "implementation/v1.0-campaigns-a-f",
+  "parent": "1f921ab3767aa8bbd7042235f7653ddededb2803",
+  "status": "PARTIAL",
+  "next": "Inspect scoped astronomy tests, integrate native studio",
+  "open": [
+    "Pinned independent Horizons and sky fixtures",
+    "Per-platform dependency/license audit",
+    "Full GUI/export acceptance",
+    "Numerical hard-gate coverage"
+  ]
+}

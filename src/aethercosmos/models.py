@@ -250,6 +250,10 @@ class Project:
                 raise ValidationError("times_s","order","times must increase")
             if raw.get("provider") != "builtin":
                 raise ValidationError("provider","unsupported","builtin provider required")
+            if mode=="ephemeris" and (frame.axes!="ICRS" or frame.origin not in {"ssb","sun","earth"} or frame.position_type!="geometric"):
+                raise ValidationError("frame","ephemeris","geometric ICRS origin required")
+            if mode=="observation" and (frame.axes!="GCRS" or frame.origin!="observer" or frame.position_type!="apparent"):
+                raise ValidationError("frame","observation","observer-dependent GCRS required")
             if mode=="observation" and not isinstance(raw.get("observer"),dict):
                 raise ValidationError("observer","required","site required")
         else:

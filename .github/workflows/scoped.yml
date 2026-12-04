@@ -14,8 +14,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: python -m pip install -e ".[dev]"
+      - run: python -m pip install -e ".[dev,astronomy]"
       - run: python -m ruff check .
-      - run: python -m pytest -q tests/test_foundation.py tests/test_dynamics.py tests/test_experiments.py
+      - run: python -m pytest -q tests/test_foundation.py tests/test_dynamics.py tests/test_experiments.py tests/test_astronomy.py tests/test_local_table.py
       - run: aethercosmos doctor --json
       - run: aethercosmos validate examples/projects/circular.json

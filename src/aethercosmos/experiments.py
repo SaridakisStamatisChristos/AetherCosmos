@@ -83,7 +83,7 @@ def build_experiment(id,overrides=None):
         samples=integer(values["samples"],"samples",2,10000)
         raw.update(mode="observation" if sky else "ephemeris",
           epoch={"kind":"astronomical","scale":"utc","iso":values["epoch"]},
-          frame={"axes":"GCRS+AltAz" if sky else "ICRS",
+          frame={"axes":"GCRS" if sky else "ICRS",
                  "origin":"observer" if sky else ("earth" if id=="earth-moon" else "sun"),
                  "handedness":"right","position_type":"apparent" if sky else "geometric"},
           provider="builtin",targets={"planet-positions":["mercury","venus","earth","mars","jupiter","saturn"],
