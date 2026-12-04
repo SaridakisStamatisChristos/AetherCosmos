@@ -103,6 +103,16 @@ def simulate_dynamics(project,on_progress=None,cancel_token=None):
             expected=np.array([d0[f"com_{k}_m"] for k in "xyz"])+(t-t0)*np.array(
                 [d0[f"momentum_{k}"] for k in "xyz"])/m.sum()
             row["com_residual_m"]=float(np.linalg.norm(com-expected))
+            for name in ("momentum","angular_momentum"):
+                current=np.array([row[f"{name}_{k}"] for k in "xyz"])
+                original=np.array([d0[f"{name}_{k}"] for k in "xyz"])
+                # Scale by total unsigned individual contributions, not a nearly zero sum.
+                if name=="momentum":
+                    contributions=m[:,None]*v
+                else:
+                    contributions=m[:,None]*np.cross(r,v)
+                scale=max(float(np.linalg.norm(contributions,axis=1).sum()),float(np.linalg.norm(original)),1e-300)
+                row[f"{name}_scaled_error"]=float(np.linalg.norm(current-original)/scale)
             for j in np.flatnonzero(m==0):
                 src=np.flatnonzero(m>0)
                 if len(src)==1:
@@ -215,7 +225,7 @@ def simulate_dynamics(project,on_progress=None,cancel_token=None):
                         g=[float(np.linalg.norm(q[j]-q[i])-limit) for q in states]
                         for k in range(len(scan)-1):
                             if g[k]>0 and g[k+1]<=0:
-                                root=brentq(guard,scan[k],scan[k+1],xtol=1e-9,rtol=1e-14)
+                                root=brentq(guard,scan[k],scan[k+1],xtol=max(np.nextafter(0.,1.),4*np.finfo(float).eps*max(abs(left),abs(right))),rtol=1e-14)
                                 roots.append((root,i,j))
                                 break
                             if g[k]>0 and g[k+1]>0 and swept_contacts(states[k],states[k+1],[(i,j,limit)]):
