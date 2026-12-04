@@ -77,8 +77,8 @@ def test_scalar_diagnostic_oracle():
     for axis,k in enumerate("xyz"):
         assert d[f"momentum_{k}"]==pytest.approx(sum(m[i]*v[i,axis] for i in range(3)),rel=1e-12)
         assert d[f"com_{k}_m"]==pytest.approx(sum(m[i]*r[i,axis] for i in range(3))/sum(m),rel=1e-12)
-        j,l=(axis+1)%3,(axis+2)%3
-        assert d[f"angular_momentum_{k}"]==pytest.approx(sum(m[i]*(r[i,j]*v[i,l]-r[i,l]*v[i,j]) for i in range(3)),rel=1e-12)
+        j,k2=(axis+1)%3,(axis+2)%3
+        assert d[f"angular_momentum_{k}"]==pytest.approx(sum(m[i]*(r[i,j]*v[i,k2]-r[i,k2]*v[i,j]) for i in range(3)),rel=1e-12)
     with pytest.raises(ValidationError):
         accelerations(r,m,float("nan"))
 
