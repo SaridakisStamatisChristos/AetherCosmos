@@ -91,24 +91,46 @@ def interpolate_state(run,elapsed):
     return r,v,True
 
 
-def scene_at(run,index,camera,width,height,*,reference="inertial",trail_limit=2000):
-    if not 0<=index<len(run.time_s):
-        raise ValidationError("scene","index","sample outside result")
+@dataclass(frozen=True)
+class SceneGeometry:
+    run: object
+    reference: str
+    positions: np.ndarray
+    center: np.ndarray
+    radius: float
+
+
+def prepare_scene(run,reference="inertial"):
     r=reference_positions(run,reference)
     center,radius=fit_scene(r)
+    if r.flags.writeable:
+        r.setflags(write=False)
+    center.setflags(write=False)
+    return SceneGeometry(run,reference,r,center,radius)
+
+
+def scene_at(run,index,camera,width,height,*,reference="inertial",trail_limit=2000,
+             geometry=None,show_velocity=True,show_acceleration=True,show_trails=True):
+    if not 0<=index<len(run.time_s):
+        raise ValidationError("scene","index","sample outside result")
+    if geometry is None:
+        geometry=prepare_scene(run,reference)
+    elif geometry.run is not run or geometry.reference!=reference:
+        raise ValidationError("scene","identity","geometry does not match run and reference")
+    r,center,radius=geometry.positions,geometry.center,geometry.radius
     pixels,depth,visible=project_points(r[index],camera,center,radius,width,height)
     stride=max(1,math.ceil((index+1)*len(run.body_ids)/max(1,trail_limit)))
-    sampled=list(range(0,index+1,stride))
-    if sampled[-1]!=index:
+    sampled=list(range(0,index+1,stride)) if show_trails else []
+    if show_trails and sampled[-1]!=index:
         sampled.append(index)
     trails,_,trail_visible=project_points(r[sampled],camera,center,radius,width,height)
     axes=np.stack((center,center+[radius*.25,0,0],center+[0,radius*.25,0],center+[0,0,radius*.25]))
     axis_px,_,axis_visible=project_points(axes,camera,center,radius,width,height)
     vectors={}
-    if run.velocity_m_s is not None:
-        velocity=run.velocity_m_s[index].copy()
+    if run.velocity_m_s is not None and (show_velocity or show_acceleration):
+        velocity=run.velocity_m_s[index].copy() if show_velocity else None
         acceleration=None
-        if run.project.data["mode"]=="dynamics" and run.project.solver.kind!="inertial":
+        if show_acceleration and run.project.data["mode"]=="dynamics" and run.project.solver.kind!="inertial":
             acceleration=accelerations(run.position_m[index],
                 np.array([b.mass_kg for b in run.project.bodies]),run.project.gravity)
         for label,v in (("velocity",velocity),("acceleration",acceleration)):

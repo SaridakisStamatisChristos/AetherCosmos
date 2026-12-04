@@ -8,7 +8,7 @@ from pathlib import Path
 import threading
 
 import numpy as np
-from PySide6.QtCore import Qt,QTimer,QPointF
+from PySide6.QtCore import Qt,QTimer,QPointF,QLineF
 from PySide6.QtGui import QAction,QColor,QPainter,QPen,QFont,QTextCursor,QFontDatabase,QRawFont
 from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QDockWidget,QTreeWidget,
     QTreeWidgetItem,QPlainTextEdit,QVBoxLayout,QHBoxLayout,QLabel,QPushButton,QSlider,
@@ -22,7 +22,7 @@ from .errors import MissingCapability
 from .experiments import build_experiment,experiment_info,list_experiments,sweep
 from .models import strict_loads,validate_project
 from .result import CancelToken
-from .scene import Camera,PALETTE,scene_at,sky_rows,sky_point
+from .scene import Camera,PALETTE,scene_at,sky_rows,sky_point,prepare_scene
 from .sdk import simulate
 from .storage import load_project,save_project
 
@@ -72,10 +72,13 @@ class Viewport(QWidget):
         self.last=None
         self.selection=None
         self.scene=None
+        self.geometry=None
         self.on_select=None
 
     def set_run(self,run):
         self.run=run
+        self.geometry=None
+        self.scene=None
         self.index=0
         self.selection=None
         self.sky=run.project.data["mode"]=="observation" if run else False
@@ -127,7 +130,11 @@ class Viewport(QWidget):
             site=run.project.data["observer"]
             p.drawText(12,39,f"Site {site['lat_deg']:.3f}°, {site['lon_deg']:.3f}° · {site['height_m']:.0f} m")
         else:
-            scene=scene_at(run,self.index,self.camera,w,h,reference=self.reference)
+            if self.geometry is None or self.geometry.run is not run or self.geometry.reference!=self.reference:
+                self.geometry=prepare_scene(run,self.reference)
+            scene=scene_at(run,self.index,self.camera,w,h,reference=self.reference,geometry=self.geometry,
+                           show_velocity=self.show_velocity,show_acceleration=self.show_acceleration,
+                           show_trails=self.trails)
             self.scene=scene
             for j in range(len(run.body_ids)):
                 color=QColor(PALETTE[j%len(PALETTE)])
@@ -135,9 +142,10 @@ class Viewport(QWidget):
                 valid=scene["trail_visible"][:,j]
                 if self.trails:
                     p.setPen(QPen(color,1.35))
-                    for k in range(1,len(trail)):
-                        if valid[k-1] and valid[k]:
-                            p.drawLine(QPointF(*trail[k-1]),QPointF(*trail[k]))
+                    lines=[QLineF(QPointF(*trail[k-1]),QPointF(*trail[k]))
+                           for k in range(1,len(trail)) if valid[k-1] and valid[k]]
+                    if lines:
+                        p.drawLines(lines)
             for k,label in enumerate(("X","Y","Z"),1):
                 if scene["axis_visible"][0] and scene["axis_visible"][k]:
                     p.setPen(QPen(grid,1.5))
