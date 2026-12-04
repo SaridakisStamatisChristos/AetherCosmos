@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "event_stopped",
+        "cancelled",
+        "failed",
+        "budget_exceeded"
+      ]
+    },
+    "physics_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "body_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "uniqueItems": true
+    },
+    "frame": {
+      "type": "object",
+      "properties": {
+        "axes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "origin": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "handedness": {
+          "const": "right"
+        },
+        "position_type": {
+          "enum": [
+            "geometric",
+            "apparent"
+          ]
+        }
+      },
+      "required": [
+        "axes",
+        "origin",
+        "handedness",
+        "position_type"
+      ],
+      "additionalProperties": false
+    },
+    "epoch": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "synthetic"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          "required": [
+            "kind",
+            "label"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "astronomical"
+            },
+            "scale": {
+              "enum": [
+                "utc",
+                "tai",
+                "tt",
+                "tdb",
+                "ut1"
+              ]
+            },
+            "iso": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          "required": [
+            "kind",
+            "scale",
+            "iso"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "astronomical"
+            },
+            "scale": {
+              "enum": [
+                "utc",
+                "tai",
+                "tt",
+                "tdb",
+                "ut1"
+              ]
+            },
+            "jd1": {
+              "type": "number"
+            },
+            "jd2": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "scale",
+            "jd1",
+            "jd2"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "shape": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "status",
+    "physics_hash",
+    "content_hash",
+    "body_ids",
+    "frame",
+    "epoch",
+    "shape",
+    "files"
+  ],
+  "additionalProperties": false
+}

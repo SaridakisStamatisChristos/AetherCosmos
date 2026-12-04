@@ -1,0 +1,14 @@
+{
+  "branch": "implementation/v1.0-campaigns-a-f",
+  "parent": "13b81d33be1b5929e7763389365fce52e7c684e1",
+  "status": "PARTIAL",
+  "next": "Inspect scoped GUI/media CI; run independent numerical acceptance and platform qualification",
+  "open": [
+    "A-F hard-gate qualification",
+    "GUI visual and performance evidence",
+    "Independent Horizons/sky references",
+    "Per-platform wheel hashes, notice and data-license audit",
+    "Final matrix and 1080p full-duration video evidence"
+  ],
+  "verified": []
+}

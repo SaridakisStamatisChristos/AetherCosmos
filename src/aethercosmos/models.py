@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 import hashlib
+from functools import lru_cache
+from importlib.resources import files
 import json
 from typing import Any
 
@@ -7,6 +9,13 @@ import numpy as np
 
 from .errors import ValidationError
 from .units import G, number
+
+
+@lru_cache(maxsize=1)
+def project_validator():
+    from jsonschema import Draft202012Validator
+    schema=json.loads(files("aethercosmos").joinpath("data/project-v1.schema.json").read_text(encoding="utf-8"))
+    return Draft202012Validator(schema)
 
 
 def strict_loads(data: str, max_bytes: int = 2_000_000) -> Any:
@@ -199,6 +208,10 @@ class Project:
     def parse(cls, raw):
         if not isinstance(raw,dict) or type(raw.get("schema_version")) is not int or raw["schema_version"] != 1:
             raise ValidationError("schema_version","version","expected version 1")
+        errors=list(project_validator().iter_errors(raw))
+        if errors:
+            err=errors[0]
+            raise ValidationError(".".join(map(str,err.absolute_path)) or "$","schema",err.message[:600])
         string(raw.get("project_id"),"project_id")
         string(raw.get("title"),"title")
         mode = raw.get("mode")

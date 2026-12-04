@@ -1,7 +1,6 @@
 import argparse
 import importlib.util
 import json
-import shutil
 import sys
 
 from .bundle import load_bundle, save_bundle
@@ -13,10 +12,18 @@ from .storage import load_project
 
 
 def doctor():
+    from importlib.metadata import version,PackageNotFoundError
+    from .render import codec_capability
+    installed={}
+    for name in ("numpy","scipy","astropy","astropy-iers-data","pyerfa","PySide6","matplotlib","pyqtgraph"):
+        try:
+            installed[name]=version(name)
+        except PackageNotFoundError:
+            installed[name]=None
     return {"python":sys.version.split()[0],
             "dependencies":{m:importlib.util.find_spec(m) is not None
                             for m in ("numpy","scipy","astropy","PySide6","matplotlib","pyqtgraph")},
-            "ffmpeg":shutil.which("ffmpeg"),"ffprobe":shutil.which("ffprobe"),
+            "versions":installed,"video":codec_capability(),
             "qualification":"unverified"}
 
 
