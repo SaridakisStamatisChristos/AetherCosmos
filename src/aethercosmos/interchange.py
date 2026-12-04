@@ -44,7 +44,7 @@ def load_exchange(path,expected_frame=None):
     expected=trajectory_envelope(r)
     for key,value in expected.items():
         # The schema is unchanged; preserve compatibility with the earlier development producer.
-        if key=="producer_version" and raw.get(key) in {"0.1.0.dev0",value}:
+        if key=="producer_version" and raw.get(key) in ("0.1.0.dev0",value):
             continue
         if raw.get(key)!=value:
             raise ValidationError("exchange."+key,"identity","inconsistent exchange envelope")
