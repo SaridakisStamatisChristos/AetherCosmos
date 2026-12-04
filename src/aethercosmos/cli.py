@@ -96,6 +96,11 @@ def main(argv=None):
     exchange=subs.add_parser("exchange")
     exchange.add_argument("run")
     exchange.add_argument("--out",required=True)
+    sw=subs.add_parser("sweep")
+    sw.add_argument("id")
+    sw.add_argument("--grid",required=True)
+    sw.add_argument("--out",required=True)
+    sw.add_argument("--seed",type=int,default=0)
     args=parser.parse_args(argv)
     try:
         if args.command=="studio":
@@ -132,6 +137,19 @@ def main(argv=None):
         elif args.command=="inspect":
             r=load_bundle(args.run)
             emit({"status":r.status,"run_hash":r.content_hash,"samples":len(r.time_s),"body_ids":r.body_ids,"metadata":r.metadata})
+        elif args.command=="sweep":
+            from pathlib import Path
+            from .experiments import sweep
+            from .interchange import grid_envelope
+            from .models import canonical
+            from .storage import atomic_write
+            target=Path(args.out)
+            if target.exists():
+                raise FileExistsError(target)
+            rows=sweep(args.id,strict_loads(args.grid),seed=args.seed)
+            atomic_write(target,canonical(grid_envelope(rows,args.id,args.seed))+b"\n")
+            emit({"rows":len(rows),"completed":sum(r["status"]=="completed" for r in rows)})
+            return 0 if all(r["status"]=="completed" for r in rows) else 4
         elif args.command=="render":
             from .render import render_video,VideoConfig
             emit(render_video(load_bundle(args.run),args.mp4,VideoConfig(args.fps,args.width,args.height,args.seconds)))

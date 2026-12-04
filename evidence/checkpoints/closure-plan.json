@@ -1,0 +1,22 @@
+{
+  "parent": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
+  "branch": "implementation/v1.0-campaigns-a-f",
+  "status": "PARTIAL",
+  "baseline": {
+    "run": 47357285848,
+    "scoped": 47357285657,
+    "testsPerJob": 51
+  },
+  "batches": [
+    "A-C semantic validation, solver properties and sweeps",
+    "D independent reference acquisition",
+    "E interactive lifecycle and plots",
+    "F packaging, measured performance and evidence"
+  ],
+  "authority": "implementation branch only; no merge or release",
+  "assumptions": [
+    "No project license grant selected",
+    "Cross-OS bitwise identity not required by handoff",
+    "Reference desktop performance must be distinguished from hosted CI"
+  ]
+}

@@ -29,4 +29,8 @@ def number(value, path: str, lower=None, upper=None) -> float:
 def convert(value: float, source: str, target: str) -> float:
     if source not in UNITS or target not in UNITS or UNITS[source][0] != UNITS[target][0]:
         raise ValidationError("unit", "dimension", "incompatible units")
-    return number(number(value, "value") * (UNITS[source][1] / UNITS[target][1]), "result")
+    x = number(value, 'value')
+    result = number(x * (UNITS[source][1] / UNITS[target][1]), 'result')
+    if x != 0 and result == 0:
+        raise ValidationError('unit','underflow','conversion loses nonzero magnitude')
+    return result

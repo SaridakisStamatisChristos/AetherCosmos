@@ -93,7 +93,11 @@ def read_json(path, limit=32_000_000):
 
 def load_bundle(path):
     root=Path(path)
+    if root.is_symlink() or '..' in root.parts:
+        raise ValidationError('bundle','path','unsafe root')
     manifest=read_json(root/"manifest.json")
+    if not isinstance(manifest,dict):
+        raise ValidationError('manifest','type','expected object')
     if manifest.get("schema_version")!=1:
         raise ValidationError("manifest","version","unsupported schema")
     required={"project.json","states.npz","trajectory.csv","trajectory.csv.json",
@@ -145,6 +149,34 @@ def load_bundle(path):
               metadata=read_json(root/"metrics.json"),events=read_json(root/"events.json"),
               diagnostics=read_json(root/"diagnostics.json"),warnings=read_json(root/"warnings.json"),
               run_id=manifest["run_id"])
+    side=read_json(root/"trajectory.csv.json")
+    expected_side={"schema_version":1,"frame":project.data["frame"],"epoch":project.data["epoch"],
+        "units":{"time":"s","position":"m","velocity":"m/s"},"status":run.status,"content_hash":run.content_hash}
+    if side!=expected_side:
+        raise ValidationError("trajectory.csv.json","identity","inconsistent sidecar")
+    with (root/"trajectory.csv").open(encoding="utf-8",newline="") as stream:
+        reader=csv.reader(stream)
+        header=["time_s","body_id","x_m","y_m","z_m"]
+        if run.velocity_m_s is not None:
+            header+=["vx_m_s","vy_m_s","vz_m_s"]
+        if next(reader,None)!=header:
+            raise ValidationError("trajectory.csv","header","invalid columns")
+        for k,t in enumerate(run.time_s):
+            for j,body in enumerate(run.body_ids):
+                row=next(reader,None)
+                if row is None or len(row)!=len(header) or row[1]!=body:
+                    raise ValidationError("trajectory.csv","shape","missing or incorrect sample")
+                try:
+                    values=[float(row[0]),*map(float,row[2:])]
+                except ValueError as exc:
+                    raise ValidationError("trajectory.csv","number","invalid value") from exc
+                expected=[float(t),*run.position_m[k,j]]
+                if run.velocity_m_s is not None:
+                    expected+=list(run.velocity_m_s[k,j])
+                if not np.array_equal(values,expected):
+                    raise ValidationError("trajectory.csv","identity","CSV disagrees with states")
+        if next(reader,None) is not None:
+            raise ValidationError("trajectory.csv","shape","unexpected extra rows")
     if run.content_hash!=manifest["content_hash"] or list(run.position_m.shape)!=manifest["shape"] or list(run.body_ids)!=manifest["body_ids"]:
         raise ValidationError("manifest","identity","state identity mismatch")
     return run

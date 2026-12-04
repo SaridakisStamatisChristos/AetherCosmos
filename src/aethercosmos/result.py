@@ -88,6 +88,18 @@ class RunResult:
             raise ValidationError("velocity","required","dynamics requires velocity")
         if raw["mode"]=="observation" and v is not None:
             raise ValidationError("velocity","mode","observation does not supply velocity")
+        if project.solver is not None:
+            grid=np.linspace(0,project.solver.duration_s,round(project.solver.duration_s/project.solver.sample_s)+1)
+        else:
+            grid=np.asarray(raw['times_s'],dtype=float)
+        if status=='completed' and not np.array_equal(t,grid):
+            raise ValidationError('time_s','grid','completed result must match full requested grid')
+        if status!='completed' and len(t):
+            prefix=t[:-1] if status=='event_stopped' else t
+            if len(prefix)>len(grid) or not np.array_equal(prefix,grid[:len(prefix)]) or t[-1]>grid[-1]:
+                raise ValidationError('time_s','grid','invalid partial result grid')
+        if metadata is not None and not isinstance(metadata,dict):
+            raise ValidationError('metadata','type','object required')
         if status=="completed":
             expected=project.solver.duration_s if project.solver else project.data["times_s"][-1]
             expected_start=0. if project.solver else raw["times_s"][0]

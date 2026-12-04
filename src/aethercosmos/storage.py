@@ -2,19 +2,23 @@ import os
 from pathlib import Path
 import tempfile
 
+from .errors import ValidationError
 from .models import Project, canonical, strict_loads, validate_project
 
 
 def load_project(path):
     p = Path(path)
+    if p.is_symlink() or p.suffix.lower() != '.json' or '..' in p.parts:
+        raise ValidationError('project','path','regular JSON path without traversal required')
     if p.stat().st_size>2_000_000:
-        from .errors import ValidationError
         raise ValidationError("project","budget","file too large")
     return validate_project(strict_loads(p.read_text(encoding="utf-8")))
 
 
 def atomic_write(path, data: bytes):
     p = Path(path)
+    if p.is_symlink() or '..' in p.parts:
+        raise ValidationError('output','path','symlink or traversal destination')
     p.parent.mkdir(parents=True,exist_ok=True)
     fd,tmp = tempfile.mkstemp(prefix=".aether-",dir=p.parent)
     try:
@@ -29,4 +33,6 @@ def atomic_write(path, data: bytes):
 
 
 def save_project(project: Project,path):
+    if Path(path).suffix.lower() != '.json':
+        raise ValidationError('project','extension','JSON project required')
     atomic_write(path,canonical(validate_project(project).data)+b"\n")

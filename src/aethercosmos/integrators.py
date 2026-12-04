@@ -28,6 +28,14 @@ def swept_contacts(r0,r1,pairs):
     return hits
 
 
+def verlet_step(r,v,a,h,force):
+    """Signed internal step for a position-only acceleration function."""
+    vh=v+.5*h*a
+    rn=r+h*vh
+    an=force(rn)
+    return rn,vh+.5*h*an,an
+
+
 def simulate_dynamics(project,on_progress=None,cancel_token=None):
     p=validate_project(project)
     s=p.solver
@@ -55,6 +63,7 @@ def simulate_dynamics(project,on_progress=None,cancel_token=None):
     status="completed"
     reason="requested endpoint"
     initial=None
+    tracer_initial={}
 
     def append(t,r,v):
         nonlocal initial
@@ -71,6 +80,23 @@ def simulate_dynamics(project,on_progress=None,cancel_token=None):
             expected=np.array([d0[f"com_{k}_m"] for k in "xyz"])+(t-t0)*np.array(
                 [d0[f"momentum_{k}"] for k in "xyz"])/m.sum()
             row["com_residual_m"]=float(np.linalg.norm(com-expected))
+            for j in np.flatnonzero(m==0):
+                src=np.flatnonzero(m>0)
+                if len(src)==1:
+                    i=src[0]
+                    rr=r[j]-r[i]
+                    vv=v[j]-v[i]
+                    potential=p.gravity*m[i]/np.linalg.norm(rr)
+                    kinetic=float(vv@vv)/2
+                    h=np.cross(rr,vv)
+                    e=kinetic-potential
+                    if j not in tracer_initial:
+                        tracer_initial[j]=(e,h,max(kinetic+potential,1e-300))
+                    e0,h0,scale=tracer_initial[j]
+                    row[f"{ids[j]}_specific_energy_m2_s2"]=float(e)
+                    row[f"{ids[j]}_energy_scaled_error"]=float(abs(e-e0)/scale)
+                    row[f"{ids[j]}_angular_momentum_scaled_error"]=float(
+                        np.linalg.norm(h-h0)/max(np.linalg.norm(h0),1e-300))
             rows.append({"time_s":float(t),**row})
         times.append(float(t))
         positions.append(r.copy())
@@ -124,9 +150,7 @@ def simulate_dynamics(project,on_progress=None,cancel_token=None):
                         events.extend({"kind":reason,"time_lower_s":(k-1)*s.step_s,
                             "time_upper_s":k*s.step_s,"body_ids":[ids[i],ids[j]]} for i,j in hit)
                         break
-                    an=accel(rn)
-                    v=vh+.5*s.step_s*an
-                    r,a=rn,an
+                    r,v,a=verlet_step(r,v,a,s.step_s,accel)
                     steps+=1
                     if k%s.steps_per_sample==0:
                         t=grid[k//s.steps_per_sample]
@@ -151,6 +175,9 @@ def simulate_dynamics(project,on_progress=None,cancel_token=None):
                         status,reason="failed","adaptive solver failed"
                         break
                     right=solver.t
+                    if right<=left:
+                        status,reason="failed","adaptive solver made no time progress"
+                        break
                     dense=solver.dense_output()
                     # Sample accepted segment and root inbound transverse brackets.
                     # Chord candidates with no bracket are unresolved; not exhaustive for grazing.

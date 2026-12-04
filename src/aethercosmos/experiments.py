@@ -24,7 +24,7 @@ def _e(id,question,relationship,defaults,limitations="Idealized isolated Newtoni
 
 
 BASE={"radius_m":1e7,"mass_kg":1e24,"eccentricity":0.,"inclination_deg":0.,
-      "speed_factor":1.,"steps":512,"periods":1,"solver":"dop853"}
+      "speed_factor":1.,"steps":512,"periods":1,"solver":"dop853","rtol":1e-10}
 CATALOG={
     "circular-orbit":_e("circular-orbit","How does radius affect period?","T proportional to radius^1.5",BASE),
     "eccentric-orbit":_e("eccentric-orbit","How does eccentricity change orbital speed?","Equal swept areas in equal times",{**BASE,"eccentricity":.6}),
@@ -140,7 +140,7 @@ def build_experiment(id,overrides=None):
     if kind=="verlet":
         solver.update(step_s=duration/(steps*periods),steps_per_sample=1)
     elif kind=="dop853":
-        solver.update(sample_s=duration/(steps*periods),rtol=1e-10,
+        solver.update(sample_s=duration/(steps*periods),rtol=number(values["rtol"],"rtol",1e-13,1e-3),
                       atol_position_m=radius*1e-12,atol_velocity_m_s=math.sqrt(mu/radius)*1e-12)
     else:
         raise ValidationError("solver","kind","choose dop853 or verlet")
@@ -164,6 +164,7 @@ def swept_area(relative_positions):
 
 
 def sweep(id,grid,*,seed=0,cancel_token=None):
+    integer(seed,"seed",0,2**32-1)
     if not isinstance(grid,dict) or not grid or not set(grid)<=set(experiment_info(id)["parameters"]):
         raise ValidationError("grid","keys","invalid sweep parameters")
     keys=sorted(grid)
@@ -172,6 +173,7 @@ def sweep(id,grid,*,seed=0,cancel_token=None):
     if math.prod(len(grid[k]) for k in keys)>256:
         raise ValidationError("grid","budget","at most 256 runs")
     rows=[]
+    sample_budget=0
     for values in itertools.product(*(grid[k] for k in keys)):
         overrides=dict(zip(keys,values))
         row={"parameters":overrides}
@@ -179,11 +181,20 @@ def sweep(id,grid,*,seed=0,cancel_token=None):
             row.update(status="cancelled")
         else:
             try:
-                run=run_experiment(id,overrides,seed=seed,cancel_token=cancel_token)
+                project=build_experiment(id,overrides)
+                samples=round(project.solver.duration_s/project.solver.sample_s)+1 if project.solver else len(project.data["times_s"])
+                sample_budget+=samples
+                if sample_budget>2_000_000:
+                    row.update(status="budget_exceeded",error="aggregate sweep sample budget")
+                    rows.append(row)
+                    continue
+                from .sdk import simulate
+                run=simulate(project,cancel_token=cancel_token)
                 row.update(status=run.status,input_hash=run.project.physics_hash,
                            run_hash=run.content_hash,sample_count=len(run.time_s))
-                if run.diagnostics:
-                    row["max_energy_scaled_error"]=max(d["energy_scaled_error"] for d in run.diagnostics)
+                energy=[d["energy_scaled_error"] for d in run.diagnostics if "energy_scaled_error" in d]
+                if energy:
+                    row["max_energy_scaled_error"]=max(energy)
                 if run.project.data["mode"]=="dynamics" and len(run.time_s):
                     row["duration_s"]=float(run.time_s[-1])
                     if len(run.body_ids)==2:
