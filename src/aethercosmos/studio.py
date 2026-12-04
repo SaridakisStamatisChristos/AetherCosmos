@@ -620,6 +620,8 @@ class Studio(QMainWindow):
         if self.active is not None and self.active is not r:
             self.previous=self.active
         self.active=r
+        from .experiment_metrics import measured_summary
+        self.measured=measured_summary(r)
         self.viewport.set_run(r)
         self.viewport.reference="inertial"
         self.reference.blockSignals(True)
@@ -653,7 +655,8 @@ class Studio(QMainWindow):
         self.cursor.setPos(float(r.time_s[i]))
         info={"mode":r.project.data["mode"],"status":r.status,"time_s":float(r.time_s[i]),
               "frame":r.project.data["frame"],"epoch":r.project.data["epoch"],
-              "metadata":r.metadata,"warnings":r.warnings,"events":r.events}
+              "metadata":r.metadata,"warnings":r.warnings,"events":r.events,
+              "experiment":r.project.data.get("provenance",{}),"measured":self.measured}
         j=self.viewport.selection if self.viewport.selection is not None else 0
         j=min(j,len(r.body_ids)-1)
         info["body"]=r.body_ids[j]

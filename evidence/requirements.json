@@ -10,6 +10,11 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos A campaign",
@@ -31,12 +36,17 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos A campaign",
     "implementation": [
-      "units.py",
-      "models.py",
+      "src/aethercosmos/units.py",
+      "src/aethercosmos/models.py",
       "tests/test_closure_core.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -52,11 +62,16 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos A campaign",
     "implementation": [
-      "storage.py",
+      "src/aethercosmos/storage.py",
       "tests/test_closure_core.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -72,11 +87,16 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos A campaign",
     "implementation": [
-      "math3d.py",
+      "src/aethercosmos/math3d.py",
       "tests/test_scientific_acceptance.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -92,12 +112,17 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos A campaign",
     "implementation": [
-      "result.py",
-      "bundle.py",
+      "src/aethercosmos/result.py",
+      "src/aethercosmos/bundle.py",
       "tests/test_closure_core.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -113,11 +138,16 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos B campaign",
     "implementation": [
-      "elements.py",
+      "src/aethercosmos/elements.py",
       "tests/test_dynamics.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -133,11 +163,16 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos B campaign",
     "implementation": [
-      "elements.py",
+      "src/aethercosmos/elements.py",
       "tests/test_dynamics.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -153,11 +188,16 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos B campaign",
     "implementation": [
-      "integrators.py",
+      "src/aethercosmos/integrators.py",
       "tests/test_scientific_acceptance.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -173,11 +213,16 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos B campaign",
     "implementation": [
-      "integrators.py",
+      "src/aethercosmos/integrators.py",
       "tests/test_closure_core.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -193,11 +238,16 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos B campaign",
     "implementation": [
-      "experiments.py",
+      "src/aethercosmos/experiments.py",
       "tests/test_experiments.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -213,11 +263,16 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos C campaign",
     "implementation": [
-      "forces.py",
+      "src/aethercosmos/forces.py",
       "tests/test_closure_core.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -233,11 +288,16 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos C campaign",
     "implementation": [
-      "forces.py",
+      "src/aethercosmos/forces.py",
       "tests/test_scientific_acceptance.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -253,11 +313,16 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos C campaign",
     "implementation": [
-      "integrators.py",
+      "src/aethercosmos/integrators.py",
       "tests/test_scientific_acceptance.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -273,11 +338,16 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos C campaign",
     "implementation": [
-      "experiments.py",
+      "src/aethercosmos/experiments.py",
       "tests/test_closure_core.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -293,12 +363,17 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos C campaign",
     "implementation": [
-      "experiments.py",
-      "cli.py",
+      "src/aethercosmos/experiments.py",
+      "src/aethercosmos/cli.py",
       "tests/test_closure_core.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -314,11 +389,16 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos D campaign",
     "implementation": [
-      "astronomy.py",
+      "src/aethercosmos/astronomy.py",
       "tests/test_astronomy_closure.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -340,11 +420,16 @@
         "run": 47359489703,
         "job": 145132867659,
         "scope": "independent JPL comparison; all four thresholds met"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos D campaign",
     "implementation": [
-      "astronomy.py",
+      "src/aethercosmos/astronomy.py",
       "tests/test_horizons_pinned.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -366,11 +451,16 @@
         "run": 47359489703,
         "job": 145132867659,
         "scope": "independent JPL comparison; all four thresholds met"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos D campaign",
     "implementation": [
-      "astronomy.py",
+      "src/aethercosmos/astronomy.py",
       "tests/test_horizons_pinned.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -386,11 +476,16 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos D campaign",
     "implementation": [
-      "local_table.py",
+      "src/aethercosmos/local_table.py",
       "tests/test_local_table.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -412,11 +507,16 @@
         "run": 47359489703,
         "job": 145132867659,
         "scope": "independent JPL comparison; all four thresholds met"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos D campaign",
     "implementation": [
-      "experiments.py",
+      "src/aethercosmos/experiments.py",
       "tests/test_astronomy_closure.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -432,11 +532,16 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos E campaign",
     "implementation": [
-      "studio.py",
+      "src/aethercosmos/studio.py",
       "tests/test_studio_closure.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -452,11 +557,16 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos E campaign",
     "implementation": [
-      "scene.py",
+      "src/aethercosmos/scene.py",
       "tests/test_scene.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -472,11 +582,16 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos E campaign",
     "implementation": [
-      "studio.py",
+      "src/aethercosmos/studio.py",
       "scripts/qualify_ui.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -492,12 +607,17 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos E campaign",
     "implementation": [
-      "studio.py",
-      "render.py"
+      "src/aethercosmos/studio.py",
+      "src/aethercosmos/render.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
   },
@@ -512,11 +632,16 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos E campaign",
     "implementation": [
-      "studio.py",
+      "src/aethercosmos/studio.py",
       "tests/test_closure_core.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -532,11 +657,16 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos F campaign",
     "implementation": [
-      "bundle.py",
+      "src/aethercosmos/bundle.py",
       "tests/test_closure_core.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -552,11 +682,16 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos F campaign",
     "implementation": [
-      "render.py",
+      "src/aethercosmos/render.py",
       "scripts/check_video_frames.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -572,11 +707,16 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos F campaign",
     "implementation": [
-      "interchange.py",
+      "src/aethercosmos/interchange.py",
       "tests/test_exports.py"
     ],
     "open": "Final-candidate atomic acceptance and re-verification; do not infer whole-group pass from baseline CI."
@@ -592,6 +732,11 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos F campaign",
@@ -613,6 +758,11 @@
         "revision": "7baa6a7018ce8a2b33955ead66f95e0e65ecfc92",
         "run": 47357285848,
         "scope": "baseline four-lane tests and media; not complete group closure"
+      },
+      {
+        "revision": "edfb82cb877a1179f04411a9b0607faa42c9dafb",
+        "run": 47359202211,
+        "scope": "observed green intermediate four-platform closure matrix; final revision must be reverified"
       }
     ],
     "owner": "AetherCosmos F campaign",

@@ -1,10 +1,14 @@
 {
-  "parent": "60c45edcf88356eb6b76b4b702d18046df4df367",
+  "parent": "0239ef62787bf71c6a6f4d80baa44b691f3fba64",
   "branch": "implementation/v1.0-campaigns-a-f",
   "status": "PARTIAL",
   "baseline": {
     "run": 47357285848,
     "testsPerJob": 51
+  },
+  "intermediate": {
+    "run": 47359202211,
+    "status": "success"
   },
   "reference": {
     "run": 47359489703,
@@ -18,10 +22,11 @@
     "No project license grant",
     "Hosted runner timing is not reference laptop timing"
   ],
-  "next": "Observe final scoped and matrix checks; repair any failures; finish outstanding atomic requirement and license review",
+  "next": "Observe final matrix and benchmark, visually inspect new UI/decoded frames, reconcile atomic gates and owner license decision",
   "blockers": [
-    "Manual visual review of new DPI screenshots",
-    "Final revision gate results",
-    "Full benchmark and independent assurance"
+    "Final CI results",
+    "Full manual screenshot review",
+    "Reference-machine performance and independent assurance",
+    "License decision and native data notice review"
   ]
 }

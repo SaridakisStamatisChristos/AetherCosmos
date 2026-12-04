@@ -38,3 +38,22 @@ def circular_state(mu,radius,t):
     n = np.sqrt(mu/radius**3)
     c,s = np.cos(n*t),np.sin(n*t)
     return radius*np.array([c,s,0.]), radius*n*np.array([-s,c,0.])
+
+
+def scaled_residual(actual,expected,scale):
+    if not np.isfinite(scale) or scale<=0:
+        raise ValidationError("scale","domain","positive finite scale required")
+    a,b=np.asarray(actual,dtype=float),np.asarray(expected,dtype=float)
+    if a.shape!=b.shape or not a.size or not np.isfinite(a).all() or not np.isfinite(b).all():
+        raise ValidationError("residual","shape","matching finite arrays required")
+    return norm((a-b)/scale)
+
+
+def nondimensional_state(r,v,length_m,time_s):
+    if not np.isfinite([length_m,time_s]).all() or length_m<=0 or time_s<=0:
+        raise ValidationError("scale","domain","positive finite scales required")
+    rr=np.asarray(r,dtype=float)/length_m
+    vv=np.asarray(v,dtype=float)*(time_s/length_m)
+    if rr.shape!=vv.shape or rr.shape[-1:]!=(3,) or not np.isfinite(rr).all() or not np.isfinite(vv).all():
+        raise ValidationError("state","domain","finite matching 3-vector states required")
+    return rr,vv
