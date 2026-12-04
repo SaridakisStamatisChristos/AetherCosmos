@@ -77,9 +77,17 @@ def main(argv=None):
             a.add_argument("--lat",type=float,required=True)
             a.add_argument("--lon",type=float,required=True)
             a.add_argument("--height",type=float,default=0.)
+    studio=subs.add_parser("studio")
+    studio.add_argument("project",nargs="?")
     args=parser.parse_args(argv)
     try:
-        if args.command=="doctor":
+        if args.command=="studio":
+            try:
+                from .studio import launch
+            except ImportError as exc:
+                raise MissingCapability("install the studio extra") from exc
+            return launch(args.project)
+        elif args.command=="doctor":
             emit(doctor())
         elif args.command=="validate":
             emit({"physics_hash":load_project(args.project).physics_hash})

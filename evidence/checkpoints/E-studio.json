@@ -1,0 +1,11 @@
+{
+  "branch": "implementation/v1.0-campaigns-a-f",
+  "parent": "59f4ca90e1d40204e4bf8981c6238e3ad0b81897",
+  "status": "PARTIAL",
+  "next": "F data/media export and installation; scope and repair GUI tests",
+  "open": [
+    "D independent external reference fixtures",
+    "E complete UI/DPI/visual and lifecycle qualification",
+    "F exports/install/full CI"
+  ]
+}
