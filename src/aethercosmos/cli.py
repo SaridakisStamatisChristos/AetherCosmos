@@ -28,7 +28,15 @@ def doctor():
 
 
 def emit(obj):
-    print(json.dumps(obj,indent=2,ensure_ascii=False,allow_nan=False))
+    # ASCII-safe JSON is lossless after decoding, including Unicode filesystem paths.
+    print(json.dumps(obj,indent=2,ensure_ascii=True,allow_nan=False))
+
+
+def emit_error(exc):
+    # Diagnostic streams can also be redirected to legacy Windows code pages.
+    message=str(exc)
+    encoding=getattr(sys.stderr,"encoding",None) or "utf-8"
+    print(message.encode(encoding,errors="backslashreplace").decode(encoding),file=sys.stderr)
 
 
 def run_exit(run,allow_event=False):
@@ -160,16 +168,16 @@ def main(argv=None):
             export_run(load_bundle(args.run),args.out,args.format.split(","))
         return 0
     except ValidationError as exc:
-        print(str(exc),file=sys.stderr)
+        emit_error(exc)
         return 2
     except MissingCapability as exc:
-        print(str(exc),file=sys.stderr)
+        emit_error(exc)
         return 3
     except OSError as exc:
-        print(str(exc),file=sys.stderr)
+        emit_error(exc)
         return 5
     except (RuntimeError,FloatingPointError) as exc:
-        print(str(exc),file=sys.stderr)
+        emit_error(exc)
         return 4
     except KeyboardInterrupt:
         return 130
