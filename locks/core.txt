@@ -1,0 +1,17 @@
+# Exact versions from observed Ubuntu Python 3.11 dependency resolution plus build tools.
+# Wheel hashes and all four platform resolutions are separate open qualification gates.
+setuptools==75.8.2
+wheel==0.45.1
+numpy==1.26.4
+scipy==1.13.1
+jsonschema==4.23.0
+jsonschema-specifications==2025.9.1
+attrs==26.1.0
+referencing==0.37.0
+rpds-py==2026.9.1
+typing_extensions==4.16.0
+astropy==6.1.7
+pyerfa==2.0.1.5
+astropy-iers-data==0.2026.9.21.0.56.25
+PyYAML==6.0.4
+packaging==26.4

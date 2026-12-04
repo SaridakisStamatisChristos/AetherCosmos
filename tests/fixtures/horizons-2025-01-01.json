@@ -1,0 +1,146 @@
+{
+  "source": "NASA/JPL Horizons API v1.2",
+  "acquired_utc": "2026-12-04T14:58:43Z",
+  "workflow_run": 47359489703,
+  "job": 145132867659,
+  "raw_artifact": 15851314985,
+  "raw_hashes_independently_checked": true,
+  "vector_frame": "ICRF, SSB, geometric, TDB; AU",
+  "site": {
+    "lat_deg": 35,
+    "lon_deg": 24,
+    "height_m": 0
+  },
+  "sky_epoch_utc": "2025-01-01T12:00:00",
+  "sky_frame": "topocentric apparent airless; azimuth east from north",
+  "references": [
+    {
+      "target": "mars",
+      "query": {
+        "format": "json",
+        "OBJ_DATA": "'NO'",
+        "MAKE_EPHEM": "'YES'",
+        "CSV_FORMAT": "'YES'",
+        "COMMAND": "'499'",
+        "EPHEM_TYPE": "'VECTORS'",
+        "CENTER": "'500@0'",
+        "TLIST": "'2460676.5'",
+        "TIME_TYPE": "'TDB'",
+        "REF_PLANE": "'FRAME'",
+        "REF_SYSTEM": "'ICRF'",
+        "OUT_UNITS": "'AU-D'",
+        "VEC_CORR": "'NONE'",
+        "VEC_TABLE": "'2'"
+      },
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&CSV_FORMAT=%27YES%27&COMMAND=%27499%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%400%27&TLIST=%272460676.5%27&TIME_TYPE=%27TDB%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27AU-D%27&VEC_CORR=%27NONE%27&VEC_TABLE=%272%27",
+      "sha256": "16499dff2f228317c69a21e017eaf44ba1d5d243fdbf9212a67bf7aa87acc1c4",
+      "signature": {
+        "version": "1.2",
+        "source": "NASA/JPL Horizons API"
+      },
+      "reference": [
+        -0.5274164728925163,
+        1.37699585736471,
+        0.645977319743246
+      ],
+      "threshold": 0.01,
+      "unit": "AU"
+    },
+    {
+      "target": "jupiter",
+      "query": {
+        "format": "json",
+        "OBJ_DATA": "'NO'",
+        "MAKE_EPHEM": "'YES'",
+        "CSV_FORMAT": "'YES'",
+        "COMMAND": "'599'",
+        "EPHEM_TYPE": "'VECTORS'",
+        "CENTER": "'500@0'",
+        "TLIST": "'2460676.5'",
+        "TIME_TYPE": "'TDB'",
+        "REF_PLANE": "'FRAME'",
+        "REF_SYSTEM": "'ICRF'",
+        "OUT_UNITS": "'AU-D'",
+        "VEC_CORR": "'NONE'",
+        "VEC_TABLE": "'2'"
+      },
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&CSV_FORMAT=%27YES%27&COMMAND=%27599%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%400%27&TLIST=%272460676.5%27&TIME_TYPE=%27TDB%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27AU-D%27&VEC_CORR=%27NONE%27&VEC_TABLE=%272%27",
+      "sha256": "804e02c0468210e3411172d370a22928994e9aec97b6ae9e25effa80887de42b",
+      "signature": {
+        "source": "NASA/JPL Horizons API",
+        "version": "1.2"
+      },
+      "reference": [
+        1.050302939252324,
+        4.574254230574563,
+        1.935117161873011
+      ],
+      "threshold": 0.01,
+      "unit": "AU"
+    },
+    {
+      "target": "sun",
+      "query": {
+        "format": "json",
+        "OBJ_DATA": "'NO'",
+        "MAKE_EPHEM": "'YES'",
+        "CSV_FORMAT": "'YES'",
+        "COMMAND": "'10'",
+        "EPHEM_TYPE": "'OBSERVER'",
+        "CENTER": "'coord@399'",
+        "COORD_TYPE": "'GEODETIC'",
+        "SITE_COORD": "'24,35,0'",
+        "TLIST": "'2460677.0'",
+        "TIME_TYPE": "'UT'",
+        "QUANTITIES": "'4'",
+        "APPARENT": "'AIRLESS'",
+        "ANG_FORMAT": "'DEG'",
+        "EXTRA_PREC": "'YES'"
+      },
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&CSV_FORMAT=%27YES%27&COMMAND=%2710%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&SITE_COORD=%2724%2C35%2C0%27&TLIST=%272460677.0%27&TIME_TYPE=%27UT%27&QUANTITIES=%274%27&APPARENT=%27AIRLESS%27&ANG_FORMAT=%27DEG%27&EXTRA_PREC=%27YES%27",
+      "sha256": "b542aa75441f1dd122605347676ee99964f39860b7353fc6c9e4678d0cffad55",
+      "signature": {
+        "source": "NASA/JPL Horizons API",
+        "version": "1.2"
+      },
+      "reference": [
+        204.142889765,
+        28.04471558
+      ],
+      "threshold": 1,
+      "unit": "deg angular separation"
+    },
+    {
+      "target": "moon",
+      "query": {
+        "format": "json",
+        "OBJ_DATA": "'NO'",
+        "MAKE_EPHEM": "'YES'",
+        "CSV_FORMAT": "'YES'",
+        "COMMAND": "'301'",
+        "EPHEM_TYPE": "'OBSERVER'",
+        "CENTER": "'coord@399'",
+        "COORD_TYPE": "'GEODETIC'",
+        "SITE_COORD": "'24,35,0'",
+        "TLIST": "'2460677.0'",
+        "TIME_TYPE": "'UT'",
+        "QUANTITIES": "'4'",
+        "APPARENT": "'AIRLESS'",
+        "ANG_FORMAT": "'DEG'",
+        "EXTRA_PREC": "'YES'"
+      },
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&CSV_FORMAT=%27YES%27&COMMAND=%27301%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&SITE_COORD=%2724%2C35%2C0%27&TLIST=%272460677.0%27&TIME_TYPE=%27UT%27&QUANTITIES=%274%27&APPARENT=%27AIRLESS%27&ANG_FORMAT=%27DEG%27&EXTRA_PREC=%27YES%27",
+      "sha256": "13663fc67b344088bd77dd28a9b373d286690a6b518202a3c201b7260f2b406a",
+      "signature": {
+        "version": "1.2",
+        "source": "NASA/JPL Horizons API"
+      },
+      "reference": [
+        181.586253304,
+        29.901204915
+      ],
+      "threshold": 1,
+      "unit": "deg angular separation"
+    }
+  ]
+}

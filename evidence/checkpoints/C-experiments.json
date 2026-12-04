@@ -1,0 +1,13 @@
+{
+  "branch": "implementation/v1.0-campaigns-a-f",
+  "parent": "9132b9a6e17ace8f44669a59e974a84d7ef9ba27",
+  "status": "PARTIAL",
+  "next": "Inspect scoped core CI, repair before astronomy and GUI qualification",
+  "open": [
+    "A-F hard-gate qualification",
+    "External astronomical fixtures",
+    "Dependency audit and platform locks",
+    "GUI/export tests"
+  ],
+  "verified": []
+}

@@ -1,0 +1,22 @@
+name: Independent Horizons reference acquisition
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -e ".[astronomy]"
+      - run: python scripts/horizons_reference.py qualification/horizons --acquire
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: horizons-raw-reference
+          path: qualification/horizons/
+          if-no-files-found: warn

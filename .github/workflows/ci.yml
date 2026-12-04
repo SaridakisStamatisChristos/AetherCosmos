@@ -1,0 +1,102 @@
+name: F5 release qualification
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+        python: ["3.11", "3.12"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Native Linux dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0 ffmpeg
+      - name: Native Windows dependencies
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg -y --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          ffmpeg -version
+          ffprobe -version
+      - name: Download and hash platform wheelhouse
+        run: python scripts/build_wheelhouse.py wheelhouse
+      - name: Install using native offline launcher (Linux)
+        if: runner.os == 'Linux'
+        run: bash install.sh --offline --wheelhouse wheelhouse
+      - name: Install using native offline launcher (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./install.ps1 -Offline -Wheelhouse wheelhouse
+      - name: Verify installed runtime and scientific acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Windows ]]; then py=./.venv/Scripts/python.exe; else py=./.venv/bin/python; fi
+          "$py" -m pip install -r locks/dev.txt
+          "$py" -m pip check
+          "$py" -m ruff check .
+          mkdir -p qualification
+          "$py" -m mypy --follow-imports=silent --ignore-missing-imports src/aethercosmos/units.py src/aethercosmos/sdk.py
+          "$py" -m pytest -q --junitxml=qualification/junit.xml
+          "$py" -m pytest -q -s tests/test_horizons_pinned.py
+          "$py" scripts/verify_offline.py
+          "$py" -m aethercosmos.cli doctor --json
+          "$py" -m aethercosmos.cli validate examples/projects/circular.json
+          "$py" -m build --no-isolation
+          "$py" scripts/fresh_wheel.py
+          "$py" scripts/qualify_release.py
+          "$py" scripts/check_video_frames.py
+          QT_SCALE_FACTOR=1 "$py" -m scripts.qualify_ui
+          QT_SCALE_FACTOR=1.5 "$py" -m scripts.qualify_ui
+          "$py" scripts/license_inventory.py --out qualification/licenses.json
+          "$py" -m pip freeze > qualification/installed.txt
+          cp wheelhouse/manifest.json qualification/wheelhouse.json
+          "$py" -c "import hashlib, pathlib; print(hashlib.sha256(pathlib.Path(\"qualification/wheelhouse.json\").read_bytes()).hexdigest())"
+          git rev-parse HEAD > qualification/tested-revision.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cosmos-${{ matrix.os }}-py${{ matrix.python }}
+          path: qualification/
+          if-no-files-found: warn
+
+  measured-workloads:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -e ".[astronomy]"
+      - run: mkdir -p qualification
+      - name: Measure all required direct-force workload sizes
+        run: |
+          python -m benchmarks.run --bodies 2 8 32 128 256 --warmups 2 --repetitions 5 > qualification/benchmark.json
+          cat qualification/benchmark.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cosmos-measured-workloads
+          path: qualification/
+          if-no-files-found: warn

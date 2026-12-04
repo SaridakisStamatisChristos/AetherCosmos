@@ -1,0 +1,760 @@
+{
+  "version_tested": "0.1.0.dev0",
+  "revision": "f7687a793c0ac265057f6eebd70e0cbf13290167",
+  "run": 47362255321,
+  "scoped_run": 47362255311,
+  "scoped_job": 145142638340,
+  "scoped_tests": 93,
+  "qualification_jobs": [
+    {
+      "id": 145142638428,
+      "os": "Windows Server 2022",
+      "python": "3.12",
+      "artifact": 15854577670,
+      "viewport": {
+        "body_count": 16,
+        "samples": 126,
+        "trail_limit": 2000,
+        "frame_ms": [
+          43.46330000009857,
+          26.54270000004999,
+          25.687700000048608,
+          20.980799999961164,
+          22.951299999931507,
+          25.76950000002398,
+          20.28759999996055,
+          25.79369999989467,
+          25.897600000007515,
+          21.28770000001623,
+          25.20300000003317,
+          24.998700000082863,
+          20.45409999993808,
+          26.036900000008245,
+          26.28550000008545,
+          21.09569999993255,
+          26.334500000075423,
+          24.864900000011403,
+          20.43089999995118,
+          25.82129999996141,
+          25.526099999979124,
+          20.952399999941917,
+          25.23309999992307,
+          25.89260000002014,
+          20.887200000061057,
+          26.10379999998713,
+          25.2587999999605,
+          20.517199999972036,
+          25.145500000007814,
+          25.29760000004444,
+          20.380400000021837,
+          25.67680000004202,
+          25.2671000000646,
+          20.748299999922892,
+          25.60160000007272,
+          25.868199999990793,
+          20.349399999986417,
+          25.640599999974256,
+          26.3707000000295,
+          21.144899999967492,
+          26.334499999961736,
+          26.125099999944723,
+          21.079399999962334,
+          25.96969999990506,
+          26.222200000006524,
+          20.406399999956193,
+          25.729899999987538,
+          26.562600000033854,
+          21.336399999995592,
+          26.00319999999101,
+          25.488500000051317,
+          20.641500000010637,
+          26.21780000004037,
+          25.886200000059034,
+          19.252899999969486,
+          25.380799999993542,
+          26.144899999962945,
+          21.84069999998428,
+          26.046199999996134,
+          26.419099999998252
+        ],
+        "median_ms": 25.50730000001522,
+        "median_fps": 39.20446303604863,
+        "p95_ms": 26.419099999998252,
+        "target_fps": 30,
+        "target_p95_ms": 50,
+        "hosted_runner_not_reference_laptop": true
+      },
+      "decoded_frames": [
+        {
+          "frame": 0,
+          "elapsed_s": 0,
+          "predicted_center_px": [
+            963,
+            446
+          ],
+          "median_marker_color_error": 3.1622776601683795,
+          "threshold": 65
+        },
+        {
+          "frame": 180,
+          "elapsed_s": 12194.249118441392,
+          "predicted_center_px": [
+            362,
+            656
+          ],
+          "median_marker_color_error": 4.123105625617661,
+          "threshold": 65
+        },
+        {
+          "frame": 359,
+          "elapsed_s": 24320.75240844699,
+          "predicted_center_px": [
+            963,
+            446
+          ],
+          "median_marker_color_error": 2.23606797749979,
+          "threshold": 65
+        }
+      ],
+      "media_qualification_seconds": 12.42100000000005,
+      "tests_passed": 93,
+      "horizons_passed": 4,
+      "status": "success"
+    },
+    {
+      "id": 145142639024,
+      "os": "Ubuntu 24.04",
+      "python": "3.12",
+      "artifact": 15856355755,
+      "viewport": {
+        "body_count": 16,
+        "samples": 126,
+        "trail_limit": 2000,
+        "frame_ms": [
+          29.69137799999544,
+          23.56102100000612,
+          22.650652999999465,
+          16.96905700001139,
+          22.581326000022273,
+          22.340334000006123,
+          16.535388999983525,
+          22.190072999990207,
+          22.265822000008484,
+          16.86317200000076,
+          22.588958000000048,
+          22.50525499999867,
+          17.033227000013085,
+          22.66308600002276,
+          22.288645999992696,
+          16.841174999996156,
+          22.520256000007066,
+          22.548322999995207,
+          16.861444999989317,
+          22.505422999984148,
+          22.549521999991384,
+          16.82955100000072,
+          22.653816000001825,
+          22.415710000018407,
+          16.876072000002296,
+          22.570691999987957,
+          22.552692999994406,
+          17.05066700000657,
+          22.656888999989633,
+          22.602804000001697,
+          16.964567000002262,
+          22.363001000002214,
+          22.808963999978005,
+          16.772375000016382,
+          22.596088000000236,
+          22.43775299999129,
+          16.945709999987457,
+          22.548642999993262,
+          22.546221999988347,
+          16.55067600000848,
+          22.30737299998964,
+          22.535804000000326,
+          16.897822000004226,
+          22.22756099999401,
+          22.68061899999907,
+          16.698891999993748,
+          23.051262000024053,
+          22.475452999998424,
+          16.890665000005356,
+          22.565110000016375,
+          22.610705000005282,
+          16.815451999974584,
+          22.5446809999994,
+          22.626895000001923,
+          16.69802500001083,
+          21.82633000001033,
+          22.679769999996324,
+          16.848084000002927,
+          21.922879000015882,
+          22.231263000008994
+        ],
+        "median_ms": 22.42673150000485,
+        "median_fps": 44.58964517409877,
+        "p95_ms": 22.808963999978005,
+        "target_fps": 30,
+        "target_p95_ms": 50,
+        "hosted_runner_not_reference_laptop": true
+      },
+      "decoded_frames": [
+        {
+          "frame": 0,
+          "elapsed_s": 0,
+          "predicted_center_px": [
+            963,
+            446
+          ],
+          "median_marker_color_error": 3.3166247903554,
+          "threshold": 65
+        },
+        {
+          "frame": 180,
+          "elapsed_s": 12194.249118441392,
+          "predicted_center_px": [
+            362,
+            656
+          ],
+          "median_marker_color_error": 4.242640687119285,
+          "threshold": 65
+        },
+        {
+          "frame": 359,
+          "elapsed_s": 24320.75240844699,
+          "predicted_center_px": [
+            963,
+            446
+          ],
+          "median_marker_color_error": 2.8284271247461903,
+          "threshold": 65
+        }
+      ],
+      "media_qualification_seconds": 15.932873179000012,
+      "tests_passed": 93,
+      "horizons_passed": 4,
+      "status": "success"
+    },
+    {
+      "id": 145142639129,
+      "os": "Ubuntu 24.04",
+      "python": "3.11",
+      "artifact": 15854957578,
+      "viewport": {
+        "body_count": 16,
+        "samples": 126,
+        "trail_limit": 2000,
+        "frame_ms": [
+          28.75862899998083,
+          20.570590000033917,
+          19.727673999966555,
+          15.447727000037048,
+          19.778263000034713,
+          19.578571000010925,
+          15.434577000007721,
+          19.47396299999582,
+          19.49417500003392,
+          15.383790999976554,
+          19.436365999979444,
+          19.206027999985054,
+          15.052609999997912,
+          19.554534999997486,
+          19.37251900000092,
+          15.187503999982255,
+          19.595526000045993,
+          19.53137999998944,
+          15.35073799999509,
+          19.94311400000015,
+          19.320251000010558,
+          15.50050700001293,
+          19.67382500004078,
+          19.48454800003674,
+          15.693988999998965,
+          19.73270399997773,
+          19.61882099999457,
+          15.354215999991538,
+          19.649168000000827,
+          19.557249000001775,
+          15.053602000023147,
+          19.757180999988577,
+          19.868810000048143,
+          15.267144000006283,
+          19.264004999968165,
+          19.70530199997711,
+          15.478053000038017,
+          19.834638000020277,
+          19.494013000041832,
+          15.580994999993436,
+          20.079618000011124,
+          19.444652000004226,
+          15.405694000037329,
+          19.54226599997355,
+          19.423486999983197,
+          15.027681999981723,
+          19.368042999985846,
+          18.946083999992425,
+          14.822621999996954,
+          19.375393000018448,
+          19.37942999995812,
+          15.253513999994084,
+          19.891472999972848,
+          19.628715999999713,
+          15.594315000043935,
+          19.91363599995566,
+          19.739925000010317,
+          15.53402700000106,
+          19.970155999999406,
+          20.04060799998797
+        ],
+        "median_ms": 19.459307500000023,
+        "median_fps": 51.3892901892834,
+        "p95_ms": 20.04060799998797,
+        "target_fps": 30,
+        "target_p95_ms": 50,
+        "hosted_runner_not_reference_laptop": true
+      },
+      "decoded_frames": [
+        {
+          "frame": 0,
+          "elapsed_s": 0,
+          "predicted_center_px": [
+            963,
+            446
+          ],
+          "median_marker_color_error": 3.3166247903554,
+          "threshold": 65
+        },
+        {
+          "frame": 180,
+          "elapsed_s": 12194.249118441392,
+          "predicted_center_px": [
+            362,
+            656
+          ],
+          "median_marker_color_error": 4.242640687119285,
+          "threshold": 65
+        },
+        {
+          "frame": 359,
+          "elapsed_s": 24320.75240844699,
+          "predicted_center_px": [
+            963,
+            446
+          ],
+          "median_marker_color_error": 2.8284271247461903,
+          "threshold": 65
+        }
+      ],
+      "media_qualification_seconds": 13.73425566200001,
+      "tests_passed": 93,
+      "horizons_passed": 4,
+      "status": "success"
+    },
+    {
+      "id": 145142639169,
+      "os": "Windows Server 2022",
+      "python": "3.11",
+      "artifact": 15855152119,
+      "viewport": {
+        "body_count": 16,
+        "samples": 126,
+        "trail_limit": 2000,
+        "frame_ms": [
+          68.22099999999409,
+          43.784599999980856,
+          42.89369999997916,
+          34.24029999996492,
+          43.89070000001993,
+          42.158699999959026,
+          36.34579999999232,
+          41.85069999999769,
+          42.41700000000037,
+          35.14510000002247,
+          42.38190000000941,
+          42.606100000000424,
+          36.01880000002211,
+          43.06900000000269,
+          43.38890000002493,
+          35.08809999999585,
+          41.85950000004368,
+          42.4539999999638,
+          35.21469999998317,
+          41.905400000018744,
+          42.3132000000237,
+          35.38020000002007,
+          42.65409999999292,
+          41.80029999997714,
+          34.884800000043015,
+          42.61700000000701,
+          42.053500000008626,
+          34.48940000004086,
+          44.01839999997037,
+          42.88109999998824,
+          35.41139999998677,
+          42.67329999998992,
+          41.97369999997136,
+          33.807000000024345,
+          41.98389999999108,
+          42.39209999997229,
+          34.24219999999423,
+          42.99279999997907,
+          42.35820000002377,
+          34.994799999992665,
+          42.58659999999281,
+          42.55460000001676,
+          35.00679999996237,
+          42.681599999980335,
+          43.606800000020485,
+          35.310100000003786,
+          43.33689999998569,
+          43.09990000001562,
+          35.14810000001489,
+          43.116600000018934,
+          43.358200000000124,
+          34.478299999989304,
+          43.578899999999976,
+          42.50589999998056,
+          36.12180000004628,
+          42.751899999984744,
+          42.587700000012774,
+          34.60780000000341,
+          42.93000000001257,
+          42.15640000001031
+        ],
+        "median_ms": 42.37005000001659,
+        "median_fps": 23.60157705736973,
+        "p95_ms": 43.784599999980856,
+        "target_fps": 30,
+        "target_p95_ms": 50,
+        "hosted_runner_not_reference_laptop": true
+      },
+      "decoded_frames": [
+        {
+          "frame": 0,
+          "elapsed_s": 0,
+          "predicted_center_px": [
+            963,
+            446
+          ],
+          "median_marker_color_error": 5,
+          "threshold": 65
+        },
+        {
+          "frame": 180,
+          "elapsed_s": 12194.249118441392,
+          "predicted_center_px": [
+            362,
+            656
+          ],
+          "median_marker_color_error": 3.605551275463989,
+          "threshold": 65
+        },
+        {
+          "frame": 359,
+          "elapsed_s": 24320.75240844699,
+          "predicted_center_px": [
+            963,
+            446
+          ],
+          "median_marker_color_error": 3.1622776601683795,
+          "threshold": 65
+        }
+      ],
+      "media_qualification_seconds": 18.687000000000012,
+      "tests_passed": 93,
+      "horizons_passed": 4,
+      "status": "success"
+    }
+  ],
+  "benchmarks": {
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "processor": "Intel(R) Xeon(R) 6975P-C",
+    "logical_cpus": 4,
+    "revision": "8128f052b3e3fb3412cf7f7953ba82639fce2e64",
+    "blas_threads": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    },
+    "python": "3.11.18",
+    "numpy": "1.26.4",
+    "scipy": "1.13.1",
+    "seed": 42,
+    "warmups": 2,
+    "repetitions": 5,
+    "rows": [
+      {
+        "bodies": 2,
+        "records": [
+          {
+            "seconds": 0.06857523099999696,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 4.302174110592171e-15
+          },
+          {
+            "seconds": 0.06833841899999982,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 4.302174110592171e-15
+          },
+          {
+            "seconds": 0.06850806200000648,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 4.302174110592171e-15
+          },
+          {
+            "seconds": 0.06887157199999194,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 4.302174110592171e-15
+          },
+          {
+            "seconds": 0.06831145300000685,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 4.302174110592171e-15
+          }
+        ],
+        "median_seconds": 0.06850806200000648,
+        "min_seconds": 0.06831145300000685,
+        "max_seconds": 0.06887157199999194,
+        "all_completed": true
+      },
+      {
+        "bodies": 8,
+        "records": [
+          {
+            "seconds": 0.18154757700000346,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 4.780424982386839e-16
+          },
+          {
+            "seconds": 0.1814318580000105,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 4.780424982386839e-16
+          },
+          {
+            "seconds": 0.18151168100000348,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 4.780424982386839e-16
+          },
+          {
+            "seconds": 0.18190205700000206,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 4.780424982386839e-16
+          },
+          {
+            "seconds": 0.18174665099999743,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 4.780424982386839e-16
+          }
+        ],
+        "median_seconds": 0.18154757700000346,
+        "min_seconds": 0.1814318580000105,
+        "max_seconds": 0.18190205700000206,
+        "all_completed": true
+      },
+      {
+        "bodies": 32,
+        "records": [
+          {
+            "seconds": 0.6410477400000048,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 5.7070162439981775e-16
+          },
+          {
+            "seconds": 0.6438195059999998,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 5.7070162439981775e-16
+          },
+          {
+            "seconds": 0.6407909939999996,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 5.7070162439981775e-16
+          },
+          {
+            "seconds": 0.6429307659999921,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 5.7070162439981775e-16
+          },
+          {
+            "seconds": 0.6421101500000077,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 5.7070162439981775e-16
+          }
+        ],
+        "median_seconds": 0.6421101500000077,
+        "min_seconds": 0.6407909939999996,
+        "max_seconds": 0.6438195059999998,
+        "all_completed": true
+      },
+      {
+        "bodies": 128,
+        "records": [
+          {
+            "seconds": 3.4237232889999945,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 5.533928042339301e-16
+          },
+          {
+            "seconds": 3.2711576550000103,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 5.533928042339301e-16
+          },
+          {
+            "seconds": 3.268278475999992,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 5.533928042339301e-16
+          },
+          {
+            "seconds": 3.2694403499999964,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 5.533928042339301e-16
+          },
+          {
+            "seconds": 3.2970438830000006,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 5.533928042339301e-16
+          }
+        ],
+        "median_seconds": 3.2711576550000103,
+        "min_seconds": 3.268278475999992,
+        "max_seconds": 3.4237232889999945,
+        "all_completed": true
+      },
+      {
+        "bodies": 256,
+        "records": [
+          {
+            "seconds": 9.242772428999999,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 8.960506680547575e-16
+          },
+          {
+            "seconds": 8.609747526000007,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 8.960506680547575e-16
+          },
+          {
+            "seconds": 8.540643683000013,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 8.960506680547575e-16
+          },
+          {
+            "seconds": 8.522722527000013,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 8.960506680547575e-16
+          },
+          {
+            "seconds": 8.538297478000004,
+            "status": "completed",
+            "samples": 101,
+            "accepted_steps": 1000,
+            "energy_scaled_error": 8.960506680547575e-16
+          }
+        ],
+        "median_seconds": 8.540643683000013,
+        "min_seconds": 8.522722527000013,
+        "max_seconds": 9.242772428999999,
+        "all_completed": true
+      }
+    ],
+    "peak_rss_bytes": 96911360,
+    "hosted_runner_not_reference_laptop": true
+  },
+  "artifacts": [
+    {
+      "id": 15856355755,
+      "name": "cosmos-ubuntu-24.04-py3.12",
+      "size": 2875743,
+      "digest": "sha256:533ae66ad4b125643aeff769acd4d78c4ff9980cd2a7b9a01d2106f48f2a8ed5"
+    },
+    {
+      "id": 15855152119,
+      "name": "cosmos-windows-2022-py3.11",
+      "size": 1486500,
+      "digest": "sha256:028e6920f190ab983760f77d205a37bd14c3d636e83c17d7a9ae6c8724614195"
+    },
+    {
+      "id": 15854957578,
+      "name": "cosmos-ubuntu-24.04-py3.11",
+      "size": 2876165,
+      "digest": "sha256:ffdac5bdd9ff1dd87c138b500dedd66b2194a58b6dc3bd8b2705bd8c64cce3a1"
+    },
+    {
+      "id": 15854577670,
+      "name": "cosmos-windows-2022-py3.12",
+      "size": 1513004,
+      "digest": "sha256:d44e0a59c744554b387abab07cda87f6cf882a3eb3630744f408a66a8b15da4f"
+    },
+    {
+      "id": 15854112924,
+      "name": "cosmos-measured-workloads",
+      "size": 1058,
+      "digest": "sha256:ee088e284e2aed4c931ef23d7c931f0299530ec669b886fbbe4bd19f90c6003d"
+    }
+  ],
+  "reference": {
+    "run": 47359489703,
+    "job": 145132867659,
+    "artifact": 15851314985,
+    "errors": {
+      "mars_AU": 0.0000710487195515,
+      "jupiter_AU": 0.00011970307293,
+      "sun_deg": 0.0000987022895007,
+      "moon_deg": 0.000248830714363
+    }
+  },
+  "master_spec_blob": "4e49f0fb1b1ed5137f2bd49da3b3cbc82ffaed62",
+  "review": {
+    "visual": "Ubuntu 3.12 screenshots at 1x and 1.5x for inclined, binary, convergence, sky reviewed; primary controls visible; dense inspector and default speed plot for sky remain UX limitations. Windows screenshot manual review not performed.",
+    "release": "RC, not formal 30/30 complete",
+    "performance": "Windows 3.11 hosted median FPS below proposed 30; p95 meets 50 ms; hosted runners not reference laptop"
+  }
+}

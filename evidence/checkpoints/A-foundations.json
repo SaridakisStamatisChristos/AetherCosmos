@@ -1,0 +1,12 @@
+{
+  "branch": "implementation/v1.0-campaigns-a-f",
+  "parent": "ef0b1207cbec359fcb6581993c5bbfe9264f8d40",
+  "stage": "A1-A4 initial implementation",
+  "status": "PARTIAL",
+  "next": "A5 run lifecycle, then B1-B5",
+  "blockers": [
+    "No local network or Qt/Astropy",
+    "Full platform locks/license audit and schema pending"
+  ],
+  "verified": []
+}

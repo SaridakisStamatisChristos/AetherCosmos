@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "project_id": "earth-like-orbit",
+  "title": "Idealized circular orbit",
+  "mode": "dynamics",
+  "model": {
+    "kind": "newtonian_point_mass",
+    "G": 6.6743e-11
+  },
+  "epoch": {
+    "kind": "synthetic",
+    "label": "t=0"
+  },
+  "frame": {
+    "axes": "MODEL_INERTIAL",
+    "origin": "model-origin",
+    "handedness": "right",
+    "position_type": "geometric"
+  },
+  "bodies": [
+    {
+      "id": "primary",
+      "name": "Primary",
+      "mass_kg": 1e+24,
+      "radius_m": 1000000,
+      "position_m": [
+        0,
+        0,
+        0
+      ],
+      "velocity_m_s": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "probe",
+      "name": "Probe",
+      "mass_kg": 0,
+      "radius_m": 0,
+      "position_m": [
+        10000000,
+        0,
+        0
+      ],
+      "velocity_m_s": [
+        0,
+        2583.4666632259837,
+        0
+      ]
+    }
+  ],
+  "solver": {
+    "kind": "verlet",
+    "step_s": 10,
+    "steps_per_sample": 10,
+    "duration_s": 24000,
+    "min_separation_m": 1,
+    "max_steps": 100000
+  },
+  "output": {
+    "max_samples": 100000,
+    "max_bytes": 268435456
+  },
+  "view": {
+    "projection": "orthographic"
+  },
+  "provenance": {
+    "origin": "synthetic-example"
+  }
+}

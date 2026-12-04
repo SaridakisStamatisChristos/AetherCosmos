@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools==75.8.2", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "aethercosmos"
+version = "1.0.0rc1"
+license = {file = "LICENSE"}
+description = "Local-first celestial mechanics workstation"
+requires-python = ">=3.11,<3.13"
+dependencies = ["numpy==1.26.4", "scipy==1.13.1", "jsonschema==4.23.0"]
+[project.optional-dependencies]
+astronomy = ["astropy==6.1.7", "pyerfa==2.0.1.5", "astropy-iers-data==0.2026.9.21.0.56.25"]
+studio = ["PySide6==6.8.3", "pyqtgraph==0.13.7", "matplotlib==3.9.4"]
+export = ["matplotlib==3.9.4"]
+dev = ["pytest==8.3.5", "ruff==0.11.0", "mypy==1.15.0", "build==1.2.2.post1"]
+[project.scripts]
+aethercosmos = "aethercosmos.cli:main"
+[tool.setuptools]
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+[tool.setuptools.packages.find]
+where = ["src"]
+[tool.setuptools.package-data]
+aethercosmos = ["data/*.json"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+[tool.ruff]
+line-length = 100

@@ -1,0 +1,21 @@
+{
+  "branch": "implementation/v1.0-campaigns-a-f",
+  "parent": "ea7f02dc613c6090dd20556335c8f21158586a15",
+  "status": "PARTIAL",
+  "implemented": [
+    "A5 run/bundle core",
+    "B1 elements",
+    "B2 conic solvers",
+    "B3 DOP853",
+    "B4 Verlet",
+    "C1 forces",
+    "C2 diagnostics",
+    "C3 bounded contact detection"
+  ],
+  "next": "B5/C4/C5 experiments and scoped test run",
+  "open": [
+    "A-F acceptance gates not yet closed",
+    "Adaptive event detection is not exhaustive",
+    "Independent open-conic trajectories, contact and binary fixtures pending"
+  ]
+}

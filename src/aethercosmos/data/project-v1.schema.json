@@ -1,0 +1,805 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aethercosmos.local/schemas/project-v1.schema.json",
+  "title": "AetherCosmos Project v1",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "project_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "epoch": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "synthetic"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                }
+              },
+              "required": [
+                "kind",
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "astronomical"
+                },
+                "scale": {
+                  "enum": [
+                    "utc",
+                    "tai",
+                    "tt",
+                    "tdb",
+                    "ut1"
+                  ]
+                },
+                "iso": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                }
+              },
+              "required": [
+                "kind",
+                "scale",
+                "iso"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "astronomical"
+                },
+                "scale": {
+                  "enum": [
+                    "utc",
+                    "tai",
+                    "tt",
+                    "tdb",
+                    "ut1"
+                  ]
+                },
+                "jd1": {
+                  "type": "number"
+                },
+                "jd2": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "kind",
+                "scale",
+                "jd1",
+                "jd2"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "frame": {
+          "type": "object",
+          "properties": {
+            "axes": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "origin": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "handedness": {
+              "const": "right"
+            },
+            "position_type": {
+              "enum": [
+                "geometric",
+                "apparent"
+              ]
+            }
+          },
+          "required": [
+            "axes",
+            "origin",
+            "handedness",
+            "position_type"
+          ],
+          "additionalProperties": false
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "diagnostics": {
+              "type": "boolean"
+            },
+            "max_samples": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_bytes": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "view": {
+          "type": "object"
+        },
+        "provenance": {
+          "type": "object"
+        },
+        "extensions": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-zA-Z0-9_-]+[.:][a-zA-Z0-9_.:-]+$"
+          }
+        },
+        "mode": {
+          "const": "dynamics"
+        },
+        "model": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "newtonian_point_mass",
+                "inertial"
+              ]
+            },
+            "G": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        "bodies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "mass_kg": {
+                "type": "number",
+                "minimum": 0
+              },
+              "mu_m3_s2": {
+                "type": "number",
+                "minimum": 0
+              },
+              "radius_m": {
+                "type": "number",
+                "minimum": 0
+              },
+              "position_m": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "velocity_m_s": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "role": {
+                "enum": [
+                  "massive",
+                  "test_particle"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "radius_m",
+              "position_m",
+              "velocity_m_s"
+            ],
+            "additionalProperties": false,
+            "anyOf": [
+              {
+                "required": [
+                  "mass_kg"
+                ]
+              },
+              {
+                "required": [
+                  "mu_m3_s2"
+                ]
+              }
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "solver": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "duration_s": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "min_separation_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "max_steps": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "kind": {
+                  "const": "verlet"
+                },
+                "step_s": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "steps_per_sample": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "kind",
+                "duration_s",
+                "step_s",
+                "steps_per_sample"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "duration_s": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "min_separation_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "max_steps": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "kind": {
+                  "const": "dop853"
+                },
+                "sample_s": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "rtol": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "atol_position_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "atol_velocity_m_s": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "max_step_s": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "kind",
+                "duration_s"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "duration_s": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "min_separation_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "max_steps": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "kind": {
+                  "const": "inertial"
+                },
+                "sample_s": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "kind",
+                "duration_s"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "project_id",
+        "title",
+        "epoch",
+        "frame",
+        "mode",
+        "model",
+        "bodies",
+        "solver"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "project_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "epoch": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "synthetic"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                }
+              },
+              "required": [
+                "kind",
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "astronomical"
+                },
+                "scale": {
+                  "enum": [
+                    "utc",
+                    "tai",
+                    "tt",
+                    "tdb",
+                    "ut1"
+                  ]
+                },
+                "iso": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                }
+              },
+              "required": [
+                "kind",
+                "scale",
+                "iso"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "astronomical"
+                },
+                "scale": {
+                  "enum": [
+                    "utc",
+                    "tai",
+                    "tt",
+                    "tdb",
+                    "ut1"
+                  ]
+                },
+                "jd1": {
+                  "type": "number"
+                },
+                "jd2": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "kind",
+                "scale",
+                "jd1",
+                "jd2"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "frame": {
+          "type": "object",
+          "properties": {
+            "axes": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "origin": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "handedness": {
+              "const": "right"
+            },
+            "position_type": {
+              "enum": [
+                "geometric",
+                "apparent"
+              ]
+            }
+          },
+          "required": [
+            "axes",
+            "origin",
+            "handedness",
+            "position_type"
+          ],
+          "additionalProperties": false
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "diagnostics": {
+              "type": "boolean"
+            },
+            "max_samples": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_bytes": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "view": {
+          "type": "object"
+        },
+        "provenance": {
+          "type": "object"
+        },
+        "extensions": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-zA-Z0-9_-]+[.:][a-zA-Z0-9_.:-]+$"
+          }
+        },
+        "provider": {
+          "const": "builtin"
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "times_s": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10000,
+          "items": {
+            "type": "number"
+          }
+        },
+        "mode": {
+          "const": "ephemeris"
+        }
+      },
+      "required": [
+        "schema_version",
+        "project_id",
+        "title",
+        "epoch",
+        "frame",
+        "mode",
+        "provider",
+        "targets",
+        "times_s"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "project_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "epoch": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "synthetic"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                }
+              },
+              "required": [
+                "kind",
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "astronomical"
+                },
+                "scale": {
+                  "enum": [
+                    "utc",
+                    "tai",
+                    "tt",
+                    "tdb",
+                    "ut1"
+                  ]
+                },
+                "iso": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                }
+              },
+              "required": [
+                "kind",
+                "scale",
+                "iso"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "astronomical"
+                },
+                "scale": {
+                  "enum": [
+                    "utc",
+                    "tai",
+                    "tt",
+                    "tdb",
+                    "ut1"
+                  ]
+                },
+                "jd1": {
+                  "type": "number"
+                },
+                "jd2": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "kind",
+                "scale",
+                "jd1",
+                "jd2"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "frame": {
+          "type": "object",
+          "properties": {
+            "axes": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "origin": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "handedness": {
+              "const": "right"
+            },
+            "position_type": {
+              "enum": [
+                "geometric",
+                "apparent"
+              ]
+            }
+          },
+          "required": [
+            "axes",
+            "origin",
+            "handedness",
+            "position_type"
+          ],
+          "additionalProperties": false
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "diagnostics": {
+              "type": "boolean"
+            },
+            "max_samples": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_bytes": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "view": {
+          "type": "object"
+        },
+        "provenance": {
+          "type": "object"
+        },
+        "extensions": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-zA-Z0-9_-]+[.:][a-zA-Z0-9_.:-]+$"
+          }
+        },
+        "provider": {
+          "const": "builtin"
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "times_s": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10000,
+          "items": {
+            "type": "number"
+          }
+        },
+        "mode": {
+          "const": "observation"
+        },
+        "observer": {
+          "type": "object",
+          "properties": {
+            "lat_deg": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "lon_deg": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "height_m": {
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 100000
+            }
+          },
+          "required": [
+            "lat_deg",
+            "lon_deg"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "project_id",
+        "title",
+        "epoch",
+        "frame",
+        "mode",
+        "provider",
+        "targets",
+        "times_s",
+        "observer"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}
