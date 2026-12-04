@@ -11,6 +11,7 @@ import numpy as np
 from .errors import ValidationError
 from .models import canonical, strict_loads, validate_project
 from .result import RunResult
+from .storage import checked_path
 
 
 def sha(path):
@@ -22,7 +23,12 @@ def write_json(path, obj):
     Path(path).write_bytes(canonical(obj)+b"\n")
 
 
-def trajectory_csv(run,path):
+def check_cancel(token):
+    if token is not None and token.cancelled:
+        raise InterruptedError('bundle export cancelled')
+
+
+def trajectory_csv(run,path,cancel_token=None):
     with Path(path).open("w",encoding="utf-8",newline="") as stream:
         writer=csv.writer(stream)
         header=["time_s","body_id","x_m","y_m","z_m"]
@@ -30,6 +36,7 @@ def trajectory_csv(run,path):
             header+=["vx_m_s","vy_m_s","vz_m_s"]
         writer.writerow(header)
         for k,t in enumerate(run.time_s):
+            check_cancel(cancel_token)
             for j,body in enumerate(run.body_ids):
                 row=[float(t),body,*map(float,run.position_m[k,j])]
                 if run.velocity_m_s is not None:
@@ -37,8 +44,9 @@ def trajectory_csv(run,path):
                 writer.writerow(row)
 
 
-def save_bundle(run: RunResult, destination):
-    target=Path(destination)
+def save_bundle(run: RunResult, destination, *, cancel_token=None):
+    check_cancel(cancel_token)
+    target=checked_path(destination)
     if target.exists() or target.is_symlink():
         raise FileExistsError(target)
     target.parent.mkdir(parents=True,exist_ok=True)
@@ -50,7 +58,8 @@ def save_bundle(run: RunResult, destination):
         if run.velocity_m_s is not None:
             arrays["velocity_m_s"]=run.velocity_m_s
         np.savez(stage/"states.npz",**arrays)
-        trajectory_csv(run,stage/"trajectory.csv")
+        trajectory_csv(run,stage/"trajectory.csv",cancel_token)
+        check_cancel(cancel_token)
         write_json(stage/"trajectory.csv.json",{"schema_version":1,
                    "frame":run.project.data["frame"],"epoch":run.project.data["epoch"],
                    "units":{"time":"s","position":"m","velocity":"m/s"},
@@ -74,6 +83,7 @@ def save_bundle(run: RunResult, destination):
         (stage/"checksums.sha256").write_text("".join(f"{sha(x)}  {x.name}\n"
             for x in sorted(stage.iterdir())),encoding="utf-8")
         load_bundle(stage)
+        check_cancel(cancel_token)
         if target.exists():
             raise FileExistsError(target)
         os.rename(stage,target)
@@ -92,18 +102,18 @@ def read_json(path, limit=32_000_000):
 
 
 def load_bundle(path):
-    root=Path(path)
+    root=checked_path(path)
     if root.is_symlink() or '..' in root.parts:
         raise ValidationError('bundle','path','unsafe root')
     manifest=read_json(root/"manifest.json")
     if not isinstance(manifest,dict):
         raise ValidationError('manifest','type','expected object')
-    if manifest.get("schema_version")!=1:
+    if manifest.get("schema_version")!=1 or not {"physics_hash","content_hash","shape","body_ids","status","run_id"}<=manifest.keys():
         raise ValidationError("manifest","version","unsupported schema")
     required={"project.json","states.npz","trajectory.csv","trajectory.csv.json",
               "events.json","warnings.json","metrics.json","diagnostics.csv","diagnostics.json"}
     hashes=manifest.get("files",{})
-    if set(hashes)!=required:
+    if not isinstance(hashes,dict) or set(hashes)!=required or any(not isinstance(v,str) or len(v)!=64 for v in hashes.values()):
         raise ValidationError("manifest","files","unexpected or missing files")
     total=0
     for name,value in hashes.items():
@@ -113,6 +123,12 @@ def load_bundle(path):
         total+=p.stat().st_size
         if total>536870912 or sha(p)!=value:
             raise ValidationError(name,"checksum","size or checksum mismatch")
+    checksum_file=root/"checksums.sha256"
+    if checksum_file.is_symlink() or checksum_file.stat().st_size>8192:
+        raise ValidationError("checksums","path","invalid checksum sidecar")
+    expected="".join(f"{sha(root/name)}  {name}\n" for name in sorted(required|{"manifest.json"}))
+    if checksum_file.read_text(encoding="utf-8")!=expected:
+        raise ValidationError("checksums","identity","checksum sidecar disagrees with archive")
     project=validate_project(read_json(root/"project.json"))
     if manifest.get("frame")!=project.data["frame"] or manifest.get("epoch")!=project.data["epoch"]:
         raise ValidationError("manifest","frame","frame/epoch mismatch")
@@ -122,7 +138,7 @@ def load_bundle(path):
         if len(z.infolist()) not in {3,4} or sum(x.file_size for x in z.infolist())>268435456:
             raise ValidationError("states","budget","invalid NPZ archive size")
         names=[x.filename for x in z.infolist()]
-        if len(set(names))!=len(names) or not set(names)<={"time_s.npy","position_m.npy",
+        if not {"time_s.npy","position_m.npy","body_ids.npy"}<=set(names) or len(set(names))!=len(names) or not set(names)<={"time_s.npy","position_m.npy",
                 "velocity_m_s.npy","body_ids.npy"}:
             raise ValidationError("states","keys","invalid archive members")
         # Inspect headers before allocating arrays.
@@ -177,6 +193,20 @@ def load_bundle(path):
                     raise ValidationError("trajectory.csv","identity","CSV disagrees with states")
         if next(reader,None) is not None:
             raise ValidationError("trajectory.csv","shape","unexpected extra rows")
+    # Reconcile the independently readable diagnostics table, not just its hash.
+    with (root/"diagnostics.csv").open(encoding="utf-8",newline="") as stream:
+        reader=csv.reader(stream)
+        rows=run.diagnostics
+        if rows:
+            keys=list(rows[0])
+            if next(reader,None)!=keys:
+                raise ValidationError("diagnostics.csv","header","invalid diagnostic columns")
+            for row in rows:
+                expected=["" if row.get(key) is None else str(row[key]) for key in keys]
+                if next(reader,None)!=expected:
+                    raise ValidationError("diagnostics.csv","identity","diagnostic table disagrees with JSON")
+        if next(reader,None) is not None:
+            raise ValidationError("diagnostics.csv","shape","unexpected rows")
     if run.content_hash!=manifest["content_hash"] or list(run.position_m.shape)!=manifest["shape"] or list(run.body_ids)!=manifest["body_ids"]:
         raise ValidationError("manifest","identity","state identity mismatch")
     return run

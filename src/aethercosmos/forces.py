@@ -10,6 +10,8 @@ class Singularity(RuntimeError):
 def accelerations(r,masses,G):
     r=np.asarray(r,dtype=np.float64)
     m=np.asarray(masses,dtype=np.float64)
+    if m.ndim!=1 or not 1<=m.size<=256 or not np.isfinite(G) or G<=0:
+        raise ValidationError("force","domain","positive finite G and 1..256 masses required")
     if r.shape!=(len(m),3) or not np.isfinite(r).all() or not np.isfinite(m).all() or np.any(m<0):
         raise ValidationError("force","domain","invalid position/mass array")
     a=np.zeros_like(r)

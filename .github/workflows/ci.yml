@@ -2,6 +2,8 @@ name: F5 release qualification
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,6 +18,7 @@ jobs:
     timeout-minutes: 35
     env:
       QT_QPA_PLATFORM: offscreen
+      AETHER_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -60,6 +63,7 @@ jobs:
           "$py" -m aethercosmos.cli validate examples/projects/circular.json
           "$py" -m build --no-isolation
           "$py" scripts/fresh_wheel.py
+          "$py" scripts/documented_cli.py
           "$py" scripts/qualify_release.py
           "$py" scripts/check_video_frames.py
           QT_SCALE_FACTOR=1 "$py" -m scripts.qualify_ui
@@ -69,6 +73,7 @@ jobs:
           cp wheelhouse/manifest.json qualification/wheelhouse.json
           "$py" -c "import hashlib, pathlib; print(hashlib.sha256(pathlib.Path(\"qualification/wheelhouse.json\").read_bytes()).hexdigest())"
           git rev-parse HEAD > qualification/tested-revision.txt
+          "$py" scripts/stable_qualification.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -94,6 +99,10 @@ jobs:
         run: |
           python -m benchmarks.run --bodies 2 8 32 128 256 --warmups 2 --repetitions 5 > qualification/benchmark.json
           cat qualification/benchmark.json
+          python -m benchmarks.scene > qualification/scene-benchmark.json
+          cat qualification/scene-benchmark.json
+          python -m benchmarks.reference_workloads > qualification/reference-workloads.json
+          cat qualification/reference-workloads.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,7 +1,6 @@
 """Explicit geometric ephemeris table import; no extrapolation."""
 import csv
 from dataclasses import dataclass
-from pathlib import Path
 
 import numpy as np
 
@@ -9,6 +8,7 @@ from .bundle import sha
 from .errors import ValidationError
 from .models import Epoch, Frame, strict_loads, validate_project
 from .result import readonly
+from .storage import checked_path
 from .units import convert, G
 
 
@@ -33,18 +33,20 @@ class LocalTable:
 
 
 def load_table(csv_path,sidecar_path):
-    p,s=Path(csv_path),Path(sidecar_path)
+    p,s=checked_path(csv_path),checked_path(sidecar_path)
     if p.is_symlink() or s.is_symlink() or p.stat().st_size>64_000_000 or s.stat().st_size>2_000_000:
         raise ValidationError("table","budget","unsafe table path or size")
     raw=strict_loads(s.read_text(encoding="utf-8"))
     checksum=sha(p)
-    if raw.get("schema_version")!=1 or raw.get("sha256")!=checksum:
+    if not isinstance(raw,dict) or raw.get("schema_version")!=1 or raw.get("sha256")!=checksum:
         raise ValidationError("table","checksum","schema or checksum mismatch")
     epoch=Epoch.parse(raw.get("epoch"))
     frame=Frame.parse(raw.get("frame"))
     if epoch.kind!="astronomical" or frame.position_type!="geometric" or frame.axes!="ICRS":
         raise ValidationError("table","frame","astronomical geometric ICRS table required")
     units=raw.get("units",{})
+    if not isinstance(units,dict) or frame.origin not in {"ssb","sun","earth"}:
+        raise ValidationError("table","descriptor","explicit supported origin and units required")
     ids=raw.get("target")
     source=raw.get("source")
     if not isinstance(ids,str) or not ids or not isinstance(source,str) or not source:
@@ -69,7 +71,13 @@ def load_table(csv_path,sidecar_path):
     for j,key in enumerate(["time","position","position","position","velocity","velocity","velocity"][:a.shape[1]]):
         target={"time":"s","position":"m","velocity":"m/s"}[key]
         factor=convert(1,units.get(key),target)
-        a[:,j]*=factor
+        with np.errstate(over="ignore",under="ignore",invalid="ignore"):
+            before=a[:,j].copy()
+            a[:,j]*=factor
+        if not np.isfinite(a[:,j]).all() or np.any((before!=0)&(a[:,j]==0)):
+            raise ValidationError("table","conversion","unit conversion loses finite magnitude")
+    if np.any(np.diff(a[:,0])<=0):
+        raise ValidationError("table","order","converted times must increase")
     return LocalTable(readonly(a[:,0]),readonly(a[:,1:4]),readonly(a[:,4:7]) if a.shape[1]==7 else None,
                       ids,epoch,frame,source,checksum)
 

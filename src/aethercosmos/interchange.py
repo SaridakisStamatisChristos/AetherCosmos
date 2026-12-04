@@ -1,12 +1,14 @@
 """Versioned, local-only ecosystem exchange envelopes."""
 from pathlib import Path
+import os
+import tempfile
 
 import numpy as np
 
-from .bundle import save_bundle,load_bundle,sha
+from .bundle import save_bundle,load_bundle,sha,check_cancel
 from .errors import ValidationError
 from .models import Frame,canonical,digest,strict_loads
-from .storage import atomic_write
+from .storage import atomic_write,checked_path
 
 
 def trajectory_envelope(run):
@@ -23,12 +25,23 @@ def trajectory_envelope(run):
         "velocity_available":run.velocity_m_s is not None}
 
 
-def export_exchange(run,destination):
-    target=save_bundle(run,destination)
-    envelope=trajectory_envelope(run)
-    envelope["states_sha256"]=sha(target/"states.npz")
-    envelope["manifest_sha256"]=sha(target/"manifest.json")
-    atomic_write(target/"exchange.json",canonical(envelope)+b"\n")
+def export_exchange(run,destination,*,cancel_token=None):
+    target=checked_path(destination)
+    check_cancel(cancel_token)
+    if target.exists():
+        raise FileExistsError(target)
+    target.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".exchange-",dir=target.parent) as tmp:
+        stage=save_bundle(run,Path(tmp)/"run",cancel_token=cancel_token)
+        envelope=trajectory_envelope(run)
+        envelope["states_sha256"]=sha(stage/"states.npz")
+        envelope["manifest_sha256"]=sha(stage/"manifest.json")
+        atomic_write(stage/"exchange.json",canonical(envelope)+b"\n")
+        load_exchange(stage)
+        check_cancel(cancel_token)
+        if target.exists():
+            raise FileExistsError(target)
+        os.rename(stage,target)
     return target
 
 
@@ -38,7 +51,7 @@ def load_exchange(path,expected_frame=None):
     if e.is_symlink() or e.stat().st_size>32_000_000:
         raise ValidationError("exchange","path","unsafe manifest")
     raw=strict_loads(e.read_text(encoding="utf-8"),max_bytes=32_000_000)
-    if raw.get("schema")!="aether.trajectory.v1" or raw.get("units")!={"position":"m","velocity":"m/s","time":"s"}:
+    if not isinstance(raw,dict) or raw.get("schema")!="aether.trajectory.v1" or raw.get("units")!={"position":"m","velocity":"m/s","time":"s"}:
         raise ValidationError("exchange","schema","incompatible schema or units")
     r=load_bundle(root)
     expected=trajectory_envelope(r)

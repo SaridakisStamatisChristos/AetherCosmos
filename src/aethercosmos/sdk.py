@@ -3,7 +3,8 @@ import os
 import tempfile
 from typing import Any,Callable,Iterable
 
-from .bundle import save_bundle
+from .bundle import save_bundle,check_cancel
+from .storage import checked_path
 from .errors import ValidationError
 from .integrators import simulate_dynamics
 from .models import Project,validate_project
@@ -19,21 +20,25 @@ def simulate(project: Project | dict[str,Any],on_progress: Callable[[float],None
     return simulate_astronomy(p,on_progress,cancel_token)
 
 
-def export_run(run: RunResult,destination: str | Path,formats: Iterable[str]=("csv","npz")) -> Path:
+def export_run(run: RunResult,destination: str | Path,formats: Iterable[str]=("csv","npz"), *,
+               cancel_token: CancelToken | None=None) -> Path:
+    check_cancel(cancel_token)
     requested=set(formats)
     if not requested or not requested<={"csv","npz","json","svg","png"}:
         raise ValidationError("formats","unsupported","choose csv,npz,json,svg,png")
     if not requested&{"svg","png"}:
-        return save_bundle(run,destination)
+        return save_bundle(run,destination,cancel_token=cancel_token)
     from .render import export_figure
-    target=Path(destination)
+    target=checked_path(destination)
     if target.exists() or target.is_symlink():
         raise FileExistsError(target)
     target.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".cosmos-export-",dir=target.parent) as tmp:
-        stage=save_bundle(run,Path(tmp)/"bundle")
+        stage=save_bundle(run,Path(tmp)/"bundle",cancel_token=cancel_token)
         for fmt in sorted(requested&{"svg","png"}):
+            check_cancel(cancel_token)
             export_figure(run,stage/f"figure.{fmt}")
+        check_cancel(cancel_token)
         if target.exists():
             raise FileExistsError(target)
         os.rename(stage,target)

@@ -1,0 +1,47 @@
+{
+  "baseline": "3d98360fbb3f99c4031d660e28f99d74ec0d5190",
+  "spec_blob": "4e49f0fb1b1ed5137f2bd49da3b3cbc82ffaed62",
+  "batches": [
+    {
+      "id": "RC1",
+      "commit": "77c6eca04e39cdd99be5200ed6c4d348219ab3a3"
+    },
+    {
+      "id": "RC2",
+      "commit": "3264f6e6c02afaad4c9b7d906a27de6fabc2b6d9"
+    },
+    {
+      "id": "RC3",
+      "commit": "4f1b0f0c3fd9c35471bd982b7faf9fcaad236876"
+    },
+    {
+      "id": "RC4",
+      "commit": "c17c464c14026665e5923d41d6e7a559a94fc144"
+    },
+    {
+      "id": "RC5",
+      "commit": "a650a4082fb5bce49d56df83b30f2ce6cd0a465b"
+    },
+    {
+      "id": "RC6",
+      "scope": "revision-bound evidence and fail-closed signoff"
+    }
+  ],
+  "status": "CI_QUALIFIED_RC_CLOSURE",
+  "verification": {
+    "qualified_head": "8def89b169492ed83ce37b6a57ba1bdd37991ac0",
+    "tested_checkout": "1d19a2a272cfe51490dafc2fd4cc9d8880344686",
+    "scoped_run": 47371952428,
+    "qualification_run": 47371952356,
+    "tests_per_scientific_lane": 140,
+    "successful_jobs": 6,
+    "report": "evidence/releases/8def89b-qualification.json"
+  },
+  "open": [
+    "Physical reference desktop qualification",
+    "Independent atom-by-atom acceptance review",
+    "Final manual visual review",
+    "Adaptive 1024-sample hosted target missed (1.226 s vs 1 s)"
+  ],
+  "version": "1.0.0rc1; stable bump gated"
+}

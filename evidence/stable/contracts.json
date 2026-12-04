@@ -1,0 +1,1309 @@
+{
+  "baseline": "3d98360fbb3f99c4031d660e28f99d74ec0d5190",
+  "spec_blob": "4e49f0fb1b1ed5137f2bd49da3b3cbc82ffaed62",
+  "groups": [
+    {
+      "id": "COS-A1",
+      "title": "Repository baseline, toolchain and requirement ledger",
+      "acceptance": "fresh core installation and import on available reference environment, CLI help succeeds without GUI/network; lock resolves reproducibly; requirement ledger contains all A1–L5; clean checkout instructions execute.",
+      "adversary": "wrong Python, paths with spaces, missing optional module, preexisting changes. Preserve branch and parent hashes in checkpoint.",
+      "source": "original master handoff §8 A1",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_release_version.py",
+        ".github/workflows/ci.yml"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-A1.1",
+          "text": "fresh core installation and import on available reference environment, CLI help succeeds without GUI/network",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-A1.2",
+          "text": "lock resolves reproducibly",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-A1.3",
+          "text": "requirement ledger contains all A1–L5",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-A1.4",
+          "text": "clean checkout instructions execute.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-A2",
+      "title": "Typed SI units, frames, epochs and validation",
+      "acceptance": "exact AU constant, m↔km↔m round-trip relative error ≤2e-15 for normal scales, rad/degree round trip within 2e-15; reject duplicate IDs, negative mass, NaN, invalid arrays and bad epoch scale; near-zero and large magnitudes handled without silent overflow. Validate at both SDK and JSON entry.",
+      "adversary": "bool accepted as number, hostile sizes, negative zero, non-ASCII names, underflow, origin mismatch. Fixture schema validation and semantic errors must agree.",
+      "source": "original master handoff §8 A2",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_foundation.py",
+        "tests/test_closure_boundaries.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-A2.1",
+          "text": "exact AU constant, m↔km↔m round-trip relative error ≤2e-15 for normal scales, rad/degree round trip within 2e-15",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-A2.2",
+          "text": "reject duplicate IDs, negative mass, NaN, invalid arrays and bad epoch scale",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-A2.3",
+          "text": "near-zero and large magnitudes handled without silent overflow. Validate at both SDK and JSON entry.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-A3",
+      "title": "Project schema, storage and revision identity",
+      "acceptance": "save/reopen retains all physics fields, key-order permutations same physics hash, changing mass changes hash, camera change does not; corrupted JSON/unknown version cannot replace prior valid file; interrupted staged save preserves original; Windows locked-file error typed.",
+      "adversary": "duplicate keys, `../` and symlink escape, unsupported extension, file truncation, read-only location, oversized metadata. Test natural CLI `validate` on both valid and invalid fixture, verify exit codes and error paths.",
+      "source": "original master handoff §8 A3",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_foundation.py",
+        "tests/test_closure_core.py",
+        "tests/test_stable_storage.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-A3.1",
+          "text": "save/reopen retains all physics fields, key-order permutations same physics hash, changing mass changes hash, camera change does not",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-A3.2",
+          "text": "corrupted JSON/unknown version cannot replace prior valid file",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-A3.3",
+          "text": "interrupted staged save preserves original",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-A3.4",
+          "text": "Windows locked-file error typed.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-A4",
+      "title": "Scientific math helpers and reproducible fixture infrastructure",
+      "acceptance": "orthogonal rotations `||RᵀR-I||∞≤1e-13`, determinant +1 within 1e-13, inverse transform residual ≤1e-12; cross basis right handed; circular angle difference across wrap correct; seeded sample order reproducible; generated analytic samples match separately calculated trigonometric oracle.",
+      "adversary": "collinear vectors, angle near π, zero normalization, extreme scales, degenerate camera basis. Store fixture generation source and version, not generated hashes without bytes.",
+      "source": "original master handoff §8 A4",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_foundation.py",
+        "tests/test_stable_numerics.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-A4.1",
+          "text": "orthogonal rotations `||RᵀR-I||∞≤1e-13`, determinant +1 within 1e-13, inverse transform residual ≤1e-12",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-A4.2",
+          "text": "cross basis right handed",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-A4.3",
+          "text": "circular angle difference across wrap correct",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-A4.4",
+          "text": "seeded sample order reproducible",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-A4.5",
+          "text": "generated analytic samples match separately calculated trigonometric oracle.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-A5",
+      "title": "Result lifecycle, SDK and bounded runner",
+      "acceptance": "finite read-only arrays, expected shapes and time order; deterministic same-input run hash independent of start audit time; cancellation before start returns cancelled; invalid metadata rejected; archive round-trip exact arrays; CLI verifies checksums and statuses.",
+      "adversary": "callback exception, cancelled run overwriting completed one, broken manifest hash, malicious NPZ object array, huge shape, output collision. SDK import without Qt, and explicit `UNAVAILABLE` capability for unimplemented solver choices, not a fake result.",
+      "source": "original master handoff §8 A5",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_dynamics.py",
+        "tests/test_stable_storage.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-A5.1",
+          "text": "finite read-only arrays, expected shapes and time order",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-A5.2",
+          "text": "deterministic same-input run hash independent of start audit time",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-A5.3",
+          "text": "cancellation before start returns cancelled",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-A5.4",
+          "text": "invalid metadata rejected",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-A5.5",
+          "text": "archive round-trip exact arrays",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-A5.6",
+          "text": "CLI verifies checksums and statuses.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-B1",
+      "title": "Relative state and robust orbital elements",
+      "acceptance": "100 deterministic random nondegenerate cases e∈[0.01,0.9], inclination in [0.05,3.09] recover state with scaled norm ≤1e-10; hyperbolic fixtures e=1.5, negative a, physical anomaly; radial/circular/equatorial/retrograde singular cases return reasons, no NaN; near escape classified by declared threshold.",
+      "adversary": "e near 1, nearly zero h, nonphysical p, ν outside hyperbola, swapped origin. Compare circular and eccentric analytic equations independently.",
+      "source": "original master handoff §8 B1",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_dynamics.py",
+        "tests/test_stable_numerics.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-B1.1",
+          "text": "100 deterministic random nondegenerate cases e∈[0.01,0.9], inclination in [0.05,3.09] recover state with scaled norm ≤1e-10",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-B1.2",
+          "text": "hyperbolic fixtures e=1.5, negative a, physical anomaly",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-B1.3",
+          "text": "radial/circular/equatorial/retrograde singular cases return reasons, no NaN",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-B1.4",
+          "text": "near escape classified by declared threshold.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-B2",
+      "title": "Kepler anomaly solvers and analytic conic curves",
+      "acceptance": "sweep e=0,0.5,0.99,0.999999 and M across wrap, residual ≤1e-12 scaled; hyperbolic residual ≤1e-11 for e=1.0001–3 and |M|≤100; exact circular phase within 1e-12, analytic ellipse closes at period within 1e-10; Barker samples satisfy time equation.",
+      "adversary": "near-zero derivative, huge revolution count losing phase resolution, malformed anomalies, overflow sinh. Reject unresolvable time rather than returning incorrect phase.",
+      "source": "original master handoff §8 B2",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_dynamics.py",
+        "tests/test_stable_numerics.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-B2.1",
+          "text": "sweep e=0,0.5,0.99,0.999999 and M across wrap, residual ≤1e-12 scaled",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-B2.2",
+          "text": "hyperbolic residual ≤1e-11 for e=1.0001–3 and |M|≤100",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-B2.3",
+          "text": "exact circular phase within 1e-12, analytic ellipse closes at period within 1e-10",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-B2.4",
+          "text": "Barker samples satisfy time equation.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-B3",
+      "title": "Adaptive two-body propagation",
+      "acceptance": "dimensionless circular case after one period position and velocity error ≤1e-8; e=0.6 one period ≤1e-7; independent hyperbolic and parabolic finite-time state error ≤1e-7 against analytic anomaly/Barker solutions; tighter tolerance improves aggregate error on smooth test sequence; output times exactly requested, no hidden resampling.",
+      "adversary": "singular radial infall, evaluation limit, invalid tolerance, reversed times not advertised by simulator, tiny step no progress. Report error status rather than truncating completed output.",
+      "source": "original master handoff §8 B3",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_scientific_acceptance.py",
+        "tests/test_stable_numerics.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-B3.1",
+          "text": "dimensionless circular case after one period position and velocity error ≤1e-8",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-B3.2",
+          "text": "e=0.6 one period ≤1e-7",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-B3.3",
+          "text": "independent hyperbolic and parabolic finite-time state error ≤1e-7 against analytic anomaly/Barker solutions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-B3.4",
+          "text": "tighter tolerance improves aggregate error on smooth test sequence",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-B3.5",
+          "text": "output times exactly requested, no hidden resampling.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-B4",
+      "title": "Fixed-step velocity Verlet and orbit comparison",
+      "acceptance": "circular h=T/1024, 20 periods scaled energy drift ≤2e-5 and angular momentum residual ≤1e-10; convergence over one period with h=T/128, /256, /512 has observed order in [1.8,2.2] from position error ratios; forward then backward step sequence returns initial state within 1e-10 for 100 smooth steps in internal test; off-grid duration rejected.",
+      "adversary": "velocity-dependent force passed into Verlet, too-large step warning, shortened final step, integer overflow. Plot error vs step without calling adaptive solver exact truth.",
+      "source": "original master handoff §8 B4",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_dynamics.py",
+        "tests/test_closure_core.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-B4.1",
+          "text": "circular h=T/1024, 20 periods scaled energy drift ≤2e-5 and angular momentum residual ≤1e-10",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-B4.2",
+          "text": "convergence over one period with h=T/128, /256, /512 has observed order in [1.8,2.2] from position error ratios",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-B4.3",
+          "text": "forward then backward step sequence returns initial state within 1e-10 for 100 smooth steps in internal test",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-B4.4",
+          "text": "off-grid duration rejected.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-B5",
+      "title": "Two-body experiments and CLI vertical slice",
+      "acceptance": "one CLI experiment produces verified run bundle from documented command; circular speed and escape ratio √2 within 1e-12; equal elapsed intervals give equal analytic swept areas; sampled swept-area error decreases as sampling refined; changing radius changes period by r^(3/2) for fixed μ within numerical tolerance.",
+      "adversary": "invalid e, radius inside body, wrong units, no-solution parameter set. Presets must be actual data-driven experiments; no hardcoded result numbers shown as computed.",
+      "source": "original master handoff §8 B5",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_closure_boundaries.py",
+        "tests/test_stable_numerics.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-B5.1",
+          "text": "one CLI experiment produces verified run bundle from documented command",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-B5.2",
+          "text": "circular speed and escape ratio √2 within 1e-12",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-B5.3",
+          "text": "equal elapsed intervals give equal analytic swept areas",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-B5.4",
+          "text": "sampled swept-area error decreases as sampling refined",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-B5.5",
+          "text": "changing radius changes period by r^(3/2) for fixed μ within numerical tolerance.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-C1",
+      "title": "Direct N-body force kernel and test particles",
+      "acceptance": "independent scalar oracle for random 2–32 body sets agrees scaled acceleration ≤2e-13; two massive pair force sum scaled ≤1e-14; adding any massless particle does not alter massive trajectories on deterministic baseline; permutation of input IDs yields identical canonical result on same platform; isolated massless particle rejected when no source unless inertial fixture.",
+      "adversary": "duplicate/coincident bodies, tiny separations, many zero masses, overflow, oversized pair allocation. Document complexity and avoid silent softening.",
+      "source": "original master handoff §8 C1",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_dynamics.py",
+        "tests/test_closure_core.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-C1.1",
+          "text": "independent scalar oracle for random 2–32 body sets agrees scaled acceleration ≤2e-13",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-C1.2",
+          "text": "two massive pair force sum scaled ≤1e-14",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-C1.3",
+          "text": "adding any massless particle does not alter massive trajectories on deterministic baseline",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-C1.4",
+          "text": "permutation of input IDs yields identical canonical result on same platform",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-C1.5",
+          "text": "isolated massless particle rejected when no source unless inertial fixture.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-C2",
+      "title": "Barycenter, multi-body solvers and conservation",
+      "acceptance": "unequal-mass circular binary 10 periods at h=T/1024 scaled energy error ≤2e-5, COM residual ≤1e-10, angular momentum ≤1e-10; adaptive one-period state scaled error ≤1e-8 against barycentric analytic state; boosted translated fixture relative positions within 1e-9 under moderate scales; independent scalar diagnostic oracle ≤1e-12.",
+      "adversary": "COM of only zero mass, zero total energy normalization, huge offset, sorted IDs change labels, accumulated roundoff. Display conservation only for applicable closed model.",
+      "source": "original master handoff §8 C2",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_scientific_acceptance.py",
+        "tests/test_stable_numerics.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-C2.1",
+          "text": "unequal-mass circular binary 10 periods at h=T/1024 scaled energy error ≤2e-5, COM residual ≤1e-10, angular momentum ≤1e-10",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-C2.2",
+          "text": "adaptive one-period state scaled error ≤1e-8 against barycentric analytic state",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-C2.3",
+          "text": "boosted translated fixture relative positions within 1e-9 under moderate scales",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-C2.4",
+          "text": "independent scalar diagnostic oracle ≤1e-12.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-C3",
+      "title": "Close approach, terminal contact and failure semantics",
+      "acceptance": "two-body radial approach with known independent high-accuracy root or ballistic contact fixture matches root time within 1e-7 scaled and separation residual within 1e-7 length; no state after terminal contact; simultaneous fixture sorted deterministically; fixed-step high-speed crossing flagged even if endpoints separated; adaptive ambiguity marked explicitly.",
+      "adversary": "initial touching and separating vs approaching, grazing, multiple crossings in step, zero radius collision, cancellation at event. No post-collision energy conservation claim or fake merger.",
+      "source": "original master handoff §8 C3",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_scientific_acceptance.py",
+        "tests/test_stable_numerics.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-C3.1",
+          "text": "two-body radial approach with known independent high-accuracy root or ballistic contact fixture matches root time within 1e-7 scaled and separation residual within 1e-7 length",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-C3.2",
+          "text": "no state after terminal contact",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-C3.3",
+          "text": "simultaneous fixture sorted deterministically",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-C3.4",
+          "text": "fixed-step high-speed crossing flagged even if endpoints separated",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-C3.5",
+          "text": "adaptive ambiguity marked explicitly.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-C4",
+      "title": "Planetary, binary and restricted-particle experiments",
+      "acceptance": "all presets editable and run headless; synthetic two-planet initial radial ordering preserved over specified short fixture horizon within predeclared expected bounds; binary COM visibly fixed in COM view and metrics agree; test-particle influence exactly absent in same canonical massive run; equilateral three-body finite-time fixture position error ≤1e-6 for one period adaptive.",
+      "adversary": "mistaken central body fixed while applying recoil, inconsistent G/mass, planetary visual radii exaggerated without notice. Do not market synthetic positions as today's real system.",
+      "source": "original master handoff §8 C4",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_scientific_acceptance.py",
+        "tests/test_stable_numerics.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-C4.1",
+          "text": "all presets editable and run headless",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-C4.2",
+          "text": "synthetic two-planet initial radial ordering preserved over specified short fixture horizon within predeclared expected bounds",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-C4.3",
+          "text": "binary COM visibly fixed in COM view and metrics agree",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-C4.4",
+          "text": "test-particle influence exactly absent in same canonical massive run",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-C4.5",
+          "text": "equilateral three-body finite-time fixture position error ≤1e-6 for one period adaptive.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-C5",
+      "title": "Parameter sweeps and convergence workbench",
+      "acceptance": "3×4 sweep yields exactly 12 rows, stable order and no dropped failure; radius sweep period slope 1.5±0.01; step refinement shows second order on smooth fixture; failed input row carries diagnostic not fake zero; repeated same seed/config same numeric arrays on same environment.",
+      "adversary": "duplicate values, huge Cartesian product, cancellation mid-sweep, mixed units, heterogeneous result extent. No claims of universal orbital stability from finite-time sweep.",
+      "source": "original master handoff §8 C5",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_closure_core.py",
+        "tests/test_stable_numerics.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-C5.1",
+          "text": "3×4 sweep yields exactly 12 rows, stable order and no dropped failure",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-C5.2",
+          "text": "radius sweep period slope 1.5±0.01",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-C5.3",
+          "text": "step refinement shows second order on smooth fixture",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-C5.4",
+          "text": "failed input row carries diagnostic not fake zero",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-C5.5",
+          "text": "repeated same seed/config same numeric arrays on same environment.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-D1",
+      "title": "Offline astronomical clocks and reference frames",
+      "acceptance": "UTC→TAI→UTC round-trip within 1 μs for covered normal epochs; 2016-12-31 leap-second fixture yields two SI seconds from 23:59:59 to 2017-01-01 00:00:00; frame rotation/inverse fixtures within 1e-10 scaled for pure rotations; offline network denial test succeeds; unsupported UT1 epoch reports warning/error.",
+      "adversary": "UTC leap second invalid in normal datetime, malformed time scale, epoch outside table, frame/center mix. No fabricated Earth orientation extrapolation.",
+      "source": "original master handoff §8 D1",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_astronomy.py",
+        "tests/test_astronomy_closure.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-D1.1",
+          "text": "UTC→TAI→UTC round-trip within 1 μs for covered normal epochs",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-D1.2",
+          "text": "2016-12-31 leap-second fixture yields two SI seconds from 23:59:59 to 2017-01-01 00:00:00",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-D1.3",
+          "text": "frame rotation/inverse fixtures within 1e-10 scaled for pure rotations",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-D1.4",
+          "text": "offline network denial test succeeds",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-D1.5",
+          "text": "unsupported UT1 epoch reports warning/error.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-D2",
+      "title": "Builtin solar-system ephemerides",
+      "acceptance": "target-center identity returns zero geometric state; pair antisymmetry and triangle closure ≤1e-12 scaled for same epochs/source; compare pinned JPL Horizons reference for a few supported planets with independently preset loose tolerance e.g. ≤0.01 AU at 2025-01-01 for Mars and Jupiter geometric barycentric vectors, matching frame and center (actual observed error reported, never invented); no network.",
+      "adversary": "`get_sun` apparent coordinates subtracted from barycentric vector, unsupported name, stale data, wrong TDB/UTC label. If external fixture unavailable, mark comparison UNVERIFIED and obtain during implementation.",
+      "source": "original master handoff §8 D2",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_horizons_pinned.py",
+        "tests/test_astronomy_closure.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-D2.1",
+          "text": "target-center identity returns zero geometric state",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-D2.2",
+          "text": "pair antisymmetry and triangle closure ≤1e-12 scaled for same epochs/source",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-D2.3",
+          "text": "compare pinned JPL Horizons reference for a few supported planets with independently preset loose tolerance e.g. ≤0.01 AU at 2025-01-01 for Mars and Jupiter geometric barycentric vectors, matching frame and center (actual observed error reported, never invented)",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-D2.4",
+          "text": "no network.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-D3",
+      "title": "Observer site, equatorial and local sky coordinates",
+      "acceptance": "synthetic direction at celestial equator transits an equatorial site near zenith under matching rotation assumptions; independent spherical formula using hour angle agrees ≤1e-10 rad away from poles for pure geometric transform; real Sun/Moon comparison with independently sourced aligned fixture ≤1° for documented builtin regime; all azimuths wrapped, altitude bounded.",
+      "adversary": "longitude sign, pole/zenith undefined azimuth, below horizon, incompatible epoch/site, refraction absent. Offline IERS warning exposed in SDK, CLI and GUI.",
+      "source": "original master handoff §8 D3",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_horizons_pinned.py",
+        "tests/test_astronomy.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-D3.1",
+          "text": "synthetic direction at celestial equator transits an equatorial site near zenith under matching rotation assumptions",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-D3.2",
+          "text": "independent spherical formula using hour angle agrees ≤1e-10 rad away from poles for pure geometric transform",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-D3.3",
+          "text": "real Sun/Moon comparison with independently sourced aligned fixture ≤1° for documented builtin regime",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-D3.4",
+          "text": "all azimuths wrapped, altitude bounded.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-D4",
+      "title": "Local table import and ephemeris-to-model initialization",
+      "acceptance": "known linear synthetic table exact to 1e-12 scaled; irregular samples supported; malformed headers, duplicate times, missing velocity for dynamics import rejected; source immutable, derived project records parent hash; initial state matches imported geometry; new simulation distinctly labeled.",
+      "adversary": "mixed TDB/UTC rows, ambiguous center, malicious path, unit mismatch, unsorted rows, oversized table. Do not claim interpolation improves ephemeris accuracy.",
+      "source": "original master handoff §8 D4",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_local_table.py",
+        "tests/test_stable_storage.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-D4.1",
+          "text": "known linear synthetic table exact to 1e-12 scaled",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-D4.2",
+          "text": "irregular samples supported",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-D4.3",
+          "text": "malformed headers, duplicate times, missing velocity for dynamics import rejected",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-D4.4",
+          "text": "source immutable, derived project records parent hash",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-D4.5",
+          "text": "initial state matches imported geometry",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-D4.6",
+          "text": "new simulation distinctly labeled.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-D5",
+      "title": "Astronomy experiment suite and diagnostics",
+      "acceptance": "4 presets produce actual arrays and labeled source/validity metadata; daily track has ordered time, altitudes finite, independent fixture within agreed tolerance; Moon state not confused with Earth's center; result export round-trip retains frame and data source; disconnected network test.",
+      "adversary": "polar day/no sunrise, invalid time interval, invalid location, request unsupported provider; show no event rather than forced event. Total initial presets at least 12 across B/C/D plus one explicit convergence preset.",
+      "source": "original master handoff §8 D5",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_astronomy_closure.py",
+        "tests/test_closure_core.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-D5.1",
+          "text": "4 presets produce actual arrays and labeled source/validity metadata",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-D5.2",
+          "text": "daily track has ordered time, altitudes finite, independent fixture within agreed tolerance",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-D5.3",
+          "text": "Moon state not confused with Earth's center",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-D5.4",
+          "text": "result export round-trip retains frame and data source",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-D5.5",
+          "text": "disconnected network test.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-E1",
+      "title": "Native desktop shell and project editor",
+      "acceptance": "headless Qt test opens project, edits mass, undoes, saves, reopens and compares physics hash; invalid input prevents run; 1280×720 and 150% scaling screenshot review with no clipped primary controls; keyboard navigation and focus labels available.",
+      "adversary": "cancel unsaved confirmation, nonexistent file, invalid text, repeated save, non-ASCII path. No network or GL device needed.",
+      "source": "original master handoff §8 E1",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_studio.py",
+        "tests/test_stable_studio.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-E1.1",
+          "text": "headless Qt test opens project, edits mass, undoes, saves, reopens and compares physics hash",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-E1.2",
+          "text": "invalid input prevents run",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-E1.3",
+          "text": "1280×720 and 150% scaling screenshot review with no clipped primary controls",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-E1.4",
+          "text": "keyboard navigation and focus labels available.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-E2",
+      "title": "CPU 3D orbital viewport and reference-frame controls",
+      "acceptance": "analytic orthographic fixtures project three basis axes correctly; 90° camera turn projects expected coordinates within one pixel; fit all visible bodies with margin; perspective near-plane clipping produces finite coordinates; CPU viewport displays correct inclined orbit and unequal binary.",
+      "adversary": "coincident projected bodies, near-plane crossing, extreme zoom, empty scene, large astronomical offset, NaN camera. Visual review uses real scientific trajectories and no fake starfield indicating data.",
+      "source": "original master handoff §8 E2",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_scene.py",
+        "tests/test_stable_scene.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-E2.1",
+          "text": "analytic orthographic fixtures project three basis axes correctly",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-E2.2",
+          "text": "90° camera turn projects expected coordinates within one pixel",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-E2.3",
+          "text": "fit all visible bodies with margin",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-E2.4",
+          "text": "perspective near-plane clipping produces finite coordinates",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-E2.5",
+          "text": "CPU viewport displays correct inclined orbit and unequal binary.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-E3",
+      "title": "Timeline, job lifecycle and linked inspection",
+      "acceptance": "edit during slow run then start another; old job cannot overwrite newer result; cancellation acknowledged at bounded safe step and GUI stays responsive; seek first/last and middle matches array samples; 30 fps playback of 16 bodies/2000 trail points target on reference CPU; no duplicate timers or worker leak in 20 open/close cycles.",
+      "adversary": "close while busy, late callback, rapid repeated run, failed solver, zero-duration history. Measure latency independently of simulation computation.",
+      "source": "original master handoff §8 E3",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_studio_closure.py",
+        "tests/test_stable_studio.py",
+        "scripts/qualify_ui.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-E3.1",
+          "text": "edit during slow run then start another",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-E3.2",
+          "text": "old job cannot overwrite newer result",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-E3.3",
+          "text": "cancellation acknowledged at bounded safe step and GUI stays responsive",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-E3.4",
+          "text": "seek first/last and middle matches array samples",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-E3.5",
+          "text": "30 fps playback of 16 bodies/2000 trail points target on reference CPU",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-E3.6",
+          "text": "no duplicate timers or worker leak in 20 open/close cycles.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-E4",
+      "title": "Scientific plots, diagnostics and sky views",
+      "acceptance": "plotted energy trace equals exported diagnostics for selected sample indices; null apoapsis for hyperbola; angle wrap correctly broken/unwrapped as user chooses; sky azimuth east-of-north fixture places markers correctly; exported plot title and units match actual data; toggling reference body cannot change underlying history.",
+      "adversary": "near-zero energy, discontinuity, all missing element series, one sample, below-horizon visibility. Assess light/dark contrast, axis crowding and labels using real screenshots.",
+      "source": "original master handoff §8 E4",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_stable_studio.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-E4.1",
+          "text": "plotted energy trace equals exported diagnostics for selected sample indices",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-E4.2",
+          "text": "null apoapsis for hyperbola",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-E4.3",
+          "text": "angle wrap correctly broken/unwrapped as user chooses",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-E4.4",
+          "text": "sky azimuth east-of-north fixture places markers correctly",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-E4.5",
+          "text": "exported plot title and units match actual data",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-E4.6",
+          "text": "toggling reference body cannot change underlying history.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-E5",
+      "title": "Integrated experiment gallery and scientific teaching flow",
+      "acceptance": "automated gallery smoke opens and runs each preset via production SDK; user can modify a parameter and rerun without leaving studio; independently review four workflows (orbit, binary, convergence, sky), save/export each; no dead controls or unimplemented menu actions.",
+      "adversary": "user invalidates expected relationship via override, stale result after reset, partial run marked complete. Reference screenshots and tutorial reflect actual build, not aspirational mockups.",
+      "source": "original master handoff §8 E5",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_closure_core.py",
+        "tests/test_stable_studio.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-E5.1",
+          "text": "automated gallery smoke opens and runs each preset via production SDK",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-E5.2",
+          "text": "user can modify a parameter and rerun without leaving studio",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-E5.3",
+          "text": "independently review four workflows (orbit, binary, convergence, sky), save/export each",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-E5.4",
+          "text": "no dead controls or unimplemented menu actions.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-F1",
+      "title": "Scientific data export and round-trip import",
+      "acceptance": "round-trip all three modes without array loss beyond CSV float round-trip tolerance; sample count, body IDs, units, epoch and provenance equal; manifest tampering rejected; cancelled write leaves prior artifact unchanged; no rendering decimation in scientific outputs.",
+      "adversary": "invalid ZIP sizes, object dtype, stale sidecar, duplicate IDs, truncated CSV, permission denied, partial result mislabeled. Export independently parsed by stdlib CSV and NumPy.",
+      "source": "original master handoff §8 F1",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_closure_core.py",
+        "tests/test_stable_storage.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-F1.1",
+          "text": "round-trip all three modes without array loss beyond CSV float round-trip tolerance",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-F1.2",
+          "text": "sample count, body IDs, units, epoch and provenance equal",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-F1.3",
+          "text": "manifest tampering rejected",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-F1.4",
+          "text": "cancelled write leaves prior artifact unchanged",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-F1.5",
+          "text": "no rendering decimation in scientific outputs.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-F2",
+      "title": "SVG/PNG publication and MP4 production",
+      "acceptance": "SVG parses and contains vector paths/text for figure axes and curves; PNG decodes with requested size and nonblank pixels; 12-second 1080p 30 fps demo has 360 decoded frames, correct timestamps within one frame and duration, actual orbit positions visible; first/middle/last frames checked against source trajectory.",
+      "adversary": "missing encoder, odd dimensions, nonzero FFmpeg exit, cancelled export, paths with spaces, overly long video. No zero-byte file or success without validation; run on Windows and Ubuntu.",
+      "source": "original master handoff §8 F2",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_exports.py",
+        "scripts/check_video_frames.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-F2.1",
+          "text": "SVG parses and contains vector paths/text for figure axes and curves",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-F2.2",
+          "text": "PNG decodes with requested size and nonblank pixels",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-F2.3",
+          "text": "12-second 1080p 30 fps demo has 360 decoded frames, correct timestamps within one frame and duration, actual orbit positions visible",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-F2.4",
+          "text": "first/middle/last frames checked against source trajectory.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-F3",
+      "title": "Aether exchange contracts and portable scientific reporting",
+      "acceptance": "round trip `aether.trajectory.v1` fixture preserving SI values, epoch, frame, interpolation/status; reject incompatible frame and unknown major version; grid rows reflect all sweep outcomes; report includes input and result checksums, solver and tolerance. Live counterpart integration status separately tracked, not inferred from fixtures.",
+      "adversary": "same field name different unit, unknown schema, stale hash, mismatched body IDs, unsupported event side semantics. No external repository changes without authorization.",
+      "source": "original master handoff §8 F3",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "tests/test_exports.py",
+        "tests/test_stable_storage.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-F3.1",
+          "text": "round trip `aether.trajectory.v1` fixture preserving SI values, epoch, frame, interpolation/status",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-F3.2",
+          "text": "reject incompatible frame and unknown major version",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-F3.3",
+          "text": "grid rows reflect all sweep outcomes",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-F3.4",
+          "text": "report includes input and result checksums, solver and tolerance. Live counterpart integration status separately tracked, not inferred from fixtures.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-F4",
+      "title": "Installation, offline qualification, performance and documentation",
+      "acceptance": "clean Windows and Ubuntu environments install, open studio, run preset, export MP4 and run CLI with network blocked after install; record hardware/OS/versions, wall time and memory; doctor distinguishes installed from qualified; all documented commands tested from root including Unicode/space path.",
+      "adversary": "FFmpeg missing, incomplete wheelhouse, no display, IERS expired, conflicting Python, permissions. Record performance misses as misses, not exclusions.",
+      "source": "original master handoff §8 F4",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        ".github/workflows/ci.yml",
+        "scripts/stable_qualification.py"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-F4.1",
+          "text": "clean Windows and Ubuntu environments install, open studio, run preset, export MP4 and run CLI with network blocked after install",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-F4.2",
+          "text": "record hardware/OS/versions, wall time and memory",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-F4.3",
+          "text": "doctor distinguishes installed from qualified",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-F4.4",
+          "text": "all documented commands tested from root including Unicode/space path.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "COS-F5",
+      "title": "Initial release integration and independent assurance",
+      "acceptance": "30/30 A–F groups verified with evidence on final candidate; both OS matrices green, required desktop and MP4 lanes executed, no critical open defect; run fixture reproductions from fresh install; observed numerical results and performance targets disclosed; all G–L remain explicitly future.",
+      "adversary": "intentionally broken unit conversion, mislabeled source, skipped tests, stale CI SHA, false status, benchmark workload drift. Prepare branch/PR and checkpoint; do not merge without user authority. Any failing gate blocks v1.0 readiness even if implementation appears complete.",
+      "source": "original master handoff §8 F5",
+      "criticality": "HARD",
+      "status": "PARTIAL",
+      "candidate_evidence": [
+        "scripts/stable_qualification.py",
+        "evidence/stable/contracts.json"
+      ],
+      "acceptance_atoms": [
+        {
+          "id": "COS-F5.1",
+          "text": "30/30 A–F groups verified with evidence on final candidate",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-F5.2",
+          "text": "both OS matrices green, required desktop and MP4 lanes executed, no critical open defect",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-F5.3",
+          "text": "run fixture reproductions from fresh install",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-F5.4",
+          "text": "observed numerical results and performance targets disclosed",
+          "status": "UNVERIFIED",
+          "evidence": []
+        },
+        {
+          "id": "COS-F5.5",
+          "text": "all G–L remain explicitly future.",
+          "status": "UNVERIFIED",
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-01",
+      "statement": "Scope is initial A–F only; G–L remain future."
+    },
+    {
+      "id": "A-02",
+      "statement": "Hosted runners do not substitute for specified reference desktop."
+    },
+    {
+      "id": "A-03",
+      "statement": "Source-only release; no third-party binary redistribution."
+    },
+    {
+      "id": "A-04",
+      "statement": "No merge, tag, or stable promotion before observed gate closure."
+    }
+  ]
+}

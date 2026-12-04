@@ -174,11 +174,11 @@ def sweep(id,grid,*,seed=0,cancel_token=None):
         raise ValidationError("grid","budget","at most 256 runs")
     rows=[]
     sample_budget=0
-    for values in itertools.product(*(grid[k] for k in keys)):
+    for index,values in enumerate(itertools.product(*(grid[k] for k in keys))):
         overrides=dict(zip(keys,values))
-        row={"parameters":overrides}
+        row={"parameters":overrides,"row_index":index,"seed":seed}
         if cancel_token is not None and cancel_token.cancelled:
-            row.update(status="cancelled")
+            row.update(status="cancelled",error="cancel requested before row")
         else:
             try:
                 project=build_experiment(id,overrides)
@@ -192,7 +192,11 @@ def sweep(id,grid,*,seed=0,cancel_token=None):
                 run=simulate(project,cancel_token=cancel_token)
                 row.update(status=run.status,input_hash=run.project.physics_hash,
                            run_hash=run.content_hash,sample_count=len(run.time_s))
+                if run.status!="completed":
+                    row["error"]=run.metadata.get("termination_reason",run.status)
                 energy=[d["energy_scaled_error"] for d in run.diagnostics if "energy_scaled_error" in d]
+                tracer=[v for d in run.diagnostics for k,v in d.items() if k.endswith("_energy_scaled_error")]
+                energy.extend(tracer)
                 if energy:
                     row["max_energy_scaled_error"]=max(energy)
                 if run.project.data["mode"]=="dynamics" and len(run.time_s):

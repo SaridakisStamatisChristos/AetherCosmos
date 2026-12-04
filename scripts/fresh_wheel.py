@@ -3,12 +3,17 @@ import os
 from pathlib import Path
 import subprocess
 import venv
+import zipfile
 
 
 def main():
     root=Path.cwd()
     wheels=list((root/"dist").glob("aethercosmos-*.whl"))
     assert len(wheels)==1,wheels
+    with zipfile.ZipFile(wheels[0]) as wheel:
+        names=wheel.namelist()
+        for notice in ('LICENSE','THIRD_PARTY_NOTICES.md'):
+            assert any(n.endswith('/'+notice) and '.dist-info/' in n for n in names),notice
     target=root/"wheel smoke"
     venv.EnvBuilder(with_pip=True).create(target)
     py=target/("Scripts/python.exe" if os.name=="nt" else "bin/python")

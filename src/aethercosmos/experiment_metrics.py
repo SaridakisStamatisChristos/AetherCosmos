@@ -39,8 +39,17 @@ def measured_summary(run):
     result["sampled_relative_distance_m"]={"min":float(np.linalg.norm(rr,axis=1).min()),
                                          "max":float(np.linalg.norm(rr,axis=1).max())}
     result["relative_closure_error_m"]=float(np.linalg.norm(rr[-1]-rr[0]))
-    result["min_sampled_pair_separation_m"]=float(min(np.linalg.norm(run.position_m[:,j]-run.position_m[:,i],axis=1).min()
-        for i in range(len(run.body_ids)) for j in range(i+1,len(run.body_ids))))
+    # Bound interactive summary work. Retain all data for scientific export.
+    count=len(run.time_s) if len(run.body_ids)==2 else min(len(run.time_s),256)
+    indices=np.linspace(0,len(run.time_s)-1,count,dtype=int)
+    subset=run.position_m[indices]
+    minimum=math.inf
+    for i in range(len(run.body_ids)-1):
+        distances=np.linalg.norm(subset[:,i+1:]-subset[:,i:i+1],axis=2)
+        minimum=min(minimum,float(distances.min()))
+    result["min_sampled_pair_separation_m"]=minimum
+    result["separation_summary_samples"]=count
+    result["separation_summary_is_decimated"]=count<len(run.time_s)
     if len(run.body_ids)!=2 or run.project.solver.kind=="inertial":
         result["comparison_note"]="Osculating elements are instantaneous; no two-body analytic truth for this model."
         return result
@@ -50,7 +59,13 @@ def measured_summary(run):
     sampled=float(swept_area(rr).sum()) if len(rr)>1 else 0.
     result["analytic_swept_area_m2"]=float(exact)
     result["sampled_triangle_area_m2"]=sampled
-    result["initial_escape_to_circular_speed_ratio"]=math.sqrt(2)
+    radius=float(np.linalg.norm(rr[0]))
+    circular=math.sqrt(mu/radius)
+    escape=math.sqrt(2*mu/radius)
+    result["initial_circular_speed_m_s"]=circular
+    result["initial_escape_speed_m_s"]=escape
+    result["initial_escape_to_circular_speed_ratio"]=escape/circular
+    result["measured_initial_relative_speed_m_s"]=float(np.linalg.norm(vv[0]))
     a,ec=e["a_m"],e["eccentricity"]
     if a is not None and a>0 and 0<=ec<1 and hn>0:
         axis=np.asarray(e["eccentricity_vector"])/ec if ec>1e-10 else rr[0]/np.linalg.norm(rr[0])

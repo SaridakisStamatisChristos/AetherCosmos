@@ -27,7 +27,7 @@ def number(value, path: str, lower=None, upper=None) -> float:
 
 
 def convert(value: float, source: str, target: str) -> float:
-    if source not in UNITS or target not in UNITS or UNITS[source][0] != UNITS[target][0]:
+    if not isinstance(source,str) or not isinstance(target,str) or source not in UNITS or target not in UNITS or UNITS[source][0] != UNITS[target][0]:
         raise ValidationError("unit", "dimension", "incompatible units")
     x = number(value, 'value')
     result = number(x * (UNITS[source][1] / UNITS[target][1]), 'result')

@@ -10,7 +10,7 @@ import numpy as np
 
 from .errors import MissingCapability, ValidationError
 from .models import Epoch, Frame, number, validate_project
-from .result import RunResult, readonly
+from .result import RunResult, readonly,report_progress,ProgressCallbackError
 
 TARGETS=("sun","moon","mercury","venus","earth","mars","jupiter","saturn","uranus","neptune",
          "earth-moon-barycenter")
@@ -264,8 +264,12 @@ def simulate_astronomy(project,on_progress=None,cancel_token=None):
                         "azimuth_rad":float(q.azimuth_rad[k,j]) if defined else None,
                         "azimuth_undefined_reason":None if defined else "zenith/nadir"})
         done.extend(t[start:end])
-        if on_progress is not None:
-            on_progress(end/len(t))
+        try:
+            report_progress(on_progress,end/len(t))
+        except ProgressCallbackError as exc:
+            status='failed'
+            meta={**meta,'termination_reason':str(exc)}
+            break
     return RunResult.create(p,ids,done,np.concatenate(positions) if positions else np.empty((0,len(ids),3)),
            np.concatenate(velocities) if velocities else None,status,metadata=meta,diagnostics=rows,
            warnings=meta.get("warnings",[]))
