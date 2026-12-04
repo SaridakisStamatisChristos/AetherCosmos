@@ -23,6 +23,7 @@ if [[ $core -eq 1 ]]; then lock="$root/locks/core.txt"; fi
 pip_args=()
 if [[ $offline -eq 1 ]]; then
   [[ -n "$wheelhouse" && -d "$wheelhouse" ]] || { echo "Offline requires a wheelhouse directory" >&2; exit 2; }
+  "$py" scripts/verify_wheelhouse.py "$wheelhouse"
   pip_args+=(--no-index --find-links "$wheelhouse")
   export PIP_NO_INDEX=1
 fi

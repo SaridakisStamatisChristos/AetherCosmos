@@ -21,6 +21,7 @@ if ($CoreOnly) { $Lock = Join-Path $PSScriptRoot "locks\core.txt" }
 $PipArgs = @()
 if ($Offline) {
     if (-not $Wheelhouse -or -not (Test-Path -LiteralPath $Wheelhouse -PathType Container)) { throw "Offline installation requires a wheelhouse" }
+    Invoke-Checked $Py @("scripts/verify_wheelhouse.py",$Wheelhouse)
     $PipArgs += @("--no-index","--find-links",$Wheelhouse)
     $env:PIP_NO_INDEX = "1"
 }

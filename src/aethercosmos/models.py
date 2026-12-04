@@ -208,9 +208,8 @@ class Project:
     def parse(cls, raw):
         if not isinstance(raw,dict) or type(raw.get("schema_version")) is not int or raw["schema_version"] != 1:
             raise ValidationError("schema_version","version","expected version 1")
-        errors=list(project_validator().iter_errors(raw))
-        if errors:
-            err=errors[0]
+        err=next(project_validator().iter_errors(raw),None)
+        if err is not None:
             raise ValidationError(".".join(map(str,err.absolute_path)) or "$","schema",err.message[:600])
         string(raw.get("project_id"),"project_id")
         string(raw.get("title"),"title")

@@ -49,6 +49,7 @@ class Viewport(QWidget):
     def set_run(self,run):
         self.run=run
         self.index=0
+        self.selection=None
         self.sky=run.project.data["mode"]=="observation" if run else False
         self.update()
 
@@ -374,6 +375,7 @@ class Studio(QMainWindow):
         self.play_timer.stop()
         self.play_button.setText("Play")
         if self.active is not None:
+            self.previous=self.active
             self.viewport.set_run(None)
             self.active=None
             self.refresh_plot()
@@ -593,7 +595,8 @@ class Studio(QMainWindow):
                 self.start(p,rev)
 
     def show_run(self,r):
-        self.previous=self.active if self.active is not r else self.previous
+        if self.active is not None and self.active is not r:
+            self.previous=self.active
         self.active=r
         self.viewport.set_run(r)
         self.viewport.reference="inertial"
