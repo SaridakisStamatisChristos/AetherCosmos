@@ -1,0 +1,38 @@
+{
+  "baseline": "3d98360fbb3f99c4031d660e28f99d74ec0d5190",
+  "spec_blob": "4e49f0fb1b1ed5137f2bd49da3b3cbc82ffaed62",
+  "batches": [
+    {
+      "id": "RC1",
+      "commit": "77c6eca04e39cdd99be5200ed6c4d348219ab3a3"
+    },
+    {
+      "id": "RC2",
+      "commit": "3264f6e6c02afaad4c9b7d906a27de6fabc2b6d9"
+    },
+    {
+      "id": "RC3",
+      "commit": "4f1b0f0c3fd9c35471bd982b7faf9fcaad236876"
+    },
+    {
+      "id": "RC4",
+      "commit": "c17c464c14026665e5923d41d6e7a559a94fc144"
+    },
+    {
+      "id": "RC5",
+      "commit": "a650a4082fb5bce49d56df83b30f2ce6cd0a465b"
+    },
+    {
+      "id": "RC6",
+      "scope": "revision-bound evidence and fail-closed signoff"
+    }
+  ],
+  "status": "IMPLEMENTATION_CANDIDATE",
+  "verification": "CI not yet observed on these commits",
+  "open": [
+    "Reference desktop unavailable in GitHub-only environment",
+    "Independent atom-by-atom acceptance review",
+    "New branch CI and visual review"
+  ],
+  "version": "1.0.0rc1; stable bump gated"
+}

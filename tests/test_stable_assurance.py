@@ -1,0 +1,29 @@
+import copy
+import pytest
+
+from scripts.stable_qualification import validate_signoff,SPEC_BLOB
+
+
+def test_signoff_rejects_missing_stale_and_duplicate_evidence():
+    ledger={"groups":[{"acceptance_atoms":[{"id":"COS-A1.1"},{"id":"COS-A1.2"}]}]}
+    revision="a"*40
+    row={"status":"VERIFIED","reviewer":"fixture reviewer","evidence":[
+        {"revision":revision,"artifact_sha256":"b"*64,"observation":"fixture only"}]}
+    signoff={"revision":revision,"spec_blob":SPEC_BLOB,"reference_desktop_report":"fixture",
+             "independent_review_report":"fixture","atoms":[
+             {**copy.deepcopy(row),"id":"COS-A1.1"},{**copy.deepcopy(row),"id":"COS-A1.2"}]}
+    assert validate_signoff(ledger,signoff,revision)
+    for mutation in ("missing","duplicate","stale","falsepass","unreviewed"):
+        bad=copy.deepcopy(signoff)
+        if mutation=="missing":
+            bad["atoms"].pop()
+        elif mutation=="duplicate":
+            bad["atoms"][1]["id"]=bad["atoms"][0]["id"]
+        elif mutation=="stale":
+            bad["atoms"][0]["evidence"][0]["revision"]="c"*40
+        elif mutation=="falsepass":
+            bad["atoms"][0]["status"]="PARTIAL"
+        else:
+            bad["atoms"][0]["reviewer"]=""
+        with pytest.raises(ValueError):
+            validate_signoff(ledger,bad,revision)

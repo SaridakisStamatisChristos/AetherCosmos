@@ -12,3 +12,13 @@ Baseline 3d98360fbb3f99c4031d660e28f99d74ec0d5190; original specification Git bl
 | RC6 | Assurance | Exact revision gate, portable evidence report and reference-machine instructions |
 
 A green test file is not automatic proof of every acceptance atom. Each atom requires specific observed evidence and an independent review. Historical RC evidence remains retained. Stable promotion requires complete F5 sign-off; do not relabel missing hardware or human review as PASS. Source package MIT notices remain; no redistribution of bundled third-party binaries.
+
+## Reference-machine qualification (actual local desktop)
+
+From a clean checkout with matching Python and native prerequisites, install using the documented Windows or Ubuntu launcher. Activate .venv and install the pinned dev requirements. Run `python -m pytest -q` with FFmpeg on PATH, then run `python -m scripts.qualify_ui` twice, setting QT_SCALE_FACTOR=1 and 1.5. Use the actual interactive desktop with no QT_QPA_PLATFORM override; record physical CPU model, physical cores, RAM, OS, power policy, display scale and refresh rate. Inspect all four workflows, labels and controls and record timing and any misses. Run `python -m benchmarks.run --bodies 2 8 32 128 256 --warmups 2 --repetitions 5` and `python -m benchmarks.scene` on identical inputs. This is separate from hosted CI; no reference desktop result is fabricated. For offline qualification, use the matching wheelhouse and the socket-denial smoke script.
+
+## Release gate
+
+CI now produces a revision-bound stable-evidence.json per platform, including actual JUnit test identities, artifact SHA-256 values, decoded-frame evidence, version and viewport timing. The script rejects stale revisions, changed master specification, absent media or test skips/failures. An exact checkout SHA may be the PR synthetic merge commit; head SHA is recorded separately.
+
+Independent reviewers must populate the 139 acceptance atoms with concrete evidence, observation and reviewer. Use `python scripts/stable_qualification.py --signoff reviewed-signoff.json` to validate coverage and provenance structure. This is **not** an automated truth oracle; reviewers must inspect the real evidence, including reference desktop measurements. Only then change the version to 1.0.0, requalify the new revision and request owner-authorized regular merge. Do not mark groups VERIFIED based only on CI success.
