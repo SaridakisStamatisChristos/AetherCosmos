@@ -88,7 +88,7 @@ def read_json(path, limit=32_000_000):
     if p.is_symlink() or p.stat().st_size>limit:
         raise ValidationError(str(p),"budget","symlink or excessive file")
     # strict_loads has 2MB public input cap; diagnostics use bounded rows separately.
-    return strict_loads(p.read_text(encoding="utf-8"))
+    return strict_loads(p.read_text(encoding="utf-8"),max_bytes=limit)
 
 
 def load_bundle(path):
@@ -110,6 +110,8 @@ def load_bundle(path):
         if total>536870912 or sha(p)!=value:
             raise ValidationError(name,"checksum","size or checksum mismatch")
     project=validate_project(read_json(root/"project.json"))
+    if manifest.get("frame")!=project.data["frame"] or manifest.get("epoch")!=project.data["epoch"]:
+        raise ValidationError("manifest","frame","frame/epoch mismatch")
     if project.physics_hash!=manifest["physics_hash"]:
         raise ValidationError("manifest","hash","project identity mismatch")
     with zipfile.ZipFile(root/"states.npz") as z:

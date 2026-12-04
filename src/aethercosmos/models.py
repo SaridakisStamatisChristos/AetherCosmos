@@ -9,7 +9,7 @@ from .errors import ValidationError
 from .units import G, number
 
 
-def strict_loads(data: str) -> Any:
+def strict_loads(data: str, max_bytes: int = 2_000_000) -> Any:
     def pairs(items):
         result = {}
         for k, v in items:
@@ -21,7 +21,7 @@ def strict_loads(data: str) -> Any:
     def invalid(x):
         raise ValidationError("$", "finite", f"invalid constant {x}")
 
-    if len(data.encode("utf-8")) > 2_000_000:
+    if len(data.encode("utf-8")) > max_bytes:
         raise ValidationError("$", "budget", "JSON too large")
     try:
         return json.loads(data, object_pairs_hook=pairs, parse_constant=invalid)

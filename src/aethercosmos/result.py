@@ -75,19 +75,30 @@ class RunResult:
         ids=tuple(ids)
         if not ids or len(set(ids))!=len(ids) or any(not isinstance(i,str) for i in ids):
             raise ValidationError("body_ids","identity","unique string IDs required")
+        raw=project.data
+        expected_ids=tuple(b.id for b in project.bodies) if raw["mode"]=="dynamics" else tuple(raw["targets"])
+        if ids!=expected_ids:
+            raise ValidationError("body_ids","identity","result IDs differ from project")
         t=readonly(times)
         if t.ndim!=1 or np.any(np.diff(t)<=0):
             raise ValidationError("time_s","order","expected strictly increasing vector")
         p=readonly(positions,(len(t),len(ids),3))
         v=readonly(velocities,p.shape) if velocities is not None else None
+        if len(t) and raw["mode"]=="dynamics" and v is None:
+            raise ValidationError("velocity","required","dynamics requires velocity")
+        if raw["mode"]=="observation" and v is not None:
+            raise ValidationError("velocity","mode","observation does not supply velocity")
         if status=="completed":
             expected=project.solver.duration_s if project.solver else project.data["times_s"][-1]
-            if not len(t) or t[-1]!=expected:
+            expected_start=0. if project.solver else raw["times_s"][0]
+            if not len(t) or t[0]!=expected_start or t[-1]!=expected:
                 raise ValidationError("time_s","extent","completed run must reach requested endpoint")
         meta=dict(metadata or {})
         meta["audit_utc"]=meta.get("audit_utc",datetime.now(timezone.utc).isoformat())
         ev,di,wa=map(canonical,(list(events),list(diagnostics),list(warnings)))
         h=hashlib.sha256(canonical({"physics_hash":project.physics_hash,"ids":ids,"status":status}))
+        stable_meta={k:v for k,v in meta.items() if k not in {"audit_utc","wall_seconds","started_utc","finished_utc"}}
+        h.update(canonical(stable_meta))
         for x in (t,p,v):
             if x is not None:
                 h.update(x.tobytes())

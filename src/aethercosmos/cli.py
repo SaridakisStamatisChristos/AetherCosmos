@@ -79,6 +79,16 @@ def main(argv=None):
             a.add_argument("--height",type=float,default=0.)
     studio=subs.add_parser("studio")
     studio.add_argument("project",nargs="?")
+    render=subs.add_parser("render")
+    render.add_argument("run")
+    render.add_argument("--mp4",required=True)
+    render.add_argument("--fps",type=int,default=30)
+    render.add_argument("--width",type=int,default=1920)
+    render.add_argument("--height",type=int,default=1080)
+    render.add_argument("--seconds",type=float,default=12.)
+    exchange=subs.add_parser("exchange")
+    exchange.add_argument("run")
+    exchange.add_argument("--out",required=True)
     args=parser.parse_args(argv)
     try:
         if args.command=="studio":
@@ -115,6 +125,12 @@ def main(argv=None):
         elif args.command=="inspect":
             r=load_bundle(args.run)
             emit({"status":r.status,"run_hash":r.content_hash,"samples":len(r.time_s),"body_ids":r.body_ids,"metadata":r.metadata})
+        elif args.command=="render":
+            from .render import render_video,VideoConfig
+            emit(render_video(load_bundle(args.run),args.mp4,VideoConfig(args.fps,args.width,args.height,args.seconds)))
+        elif args.command=="exchange":
+            from .interchange import export_exchange
+            export_exchange(load_bundle(args.run),args.out)
         elif args.command=="export":
             export_run(load_bundle(args.run),args.out,args.format.split(","))
         return 0
