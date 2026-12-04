@@ -43,11 +43,11 @@ def diagnostics(r,v,m,G):
     K=float(np.sum(.5*mm*np.einsum("ij,ij->i",vv,vv)))
     U=0.
     for k,i in enumerate(massive):
-        for j in massive[k+1:]:
-            d=float(np.linalg.norm(r[i]-r[j]))
-            if d==0:
-                raise Singularity("undefined potential")
-            U-=G*m[i]*m[j]/d
+        j=massive[k+1:]
+        d=np.linalg.norm(r[j]-r[i],axis=1)
+        if np.any(d==0):
+            raise Singularity("undefined potential")
+        U-=float(np.sum(G*m[i]*m[j]/d))
     P=np.sum(mm[:,None]*vv,axis=0)
     L=np.sum(mm[:,None]*np.cross(rr,vv),axis=0)
     R=np.sum(mm[:,None]*rr,axis=0)/np.sum(mm)

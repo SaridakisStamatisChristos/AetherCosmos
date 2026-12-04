@@ -201,6 +201,7 @@ class Studio(QMainWindow):
         self.worker_revision=None
         self.job_kind='simulation'
         self.sweep_rows=[]
+        self.sweep_project_id=None
         self.progress_lock=threading.Lock()
         self.progress_value=0.
         self.closing=False
@@ -248,11 +249,11 @@ class Studio(QMainWindow):
         editors.addTab(self.editor,"JSON")
         left=QWidget()
         ll=QVBoxLayout(left)
-        ll.addWidget(self.tree,1)
-        ll.addWidget(editors,2)
+        ll.addWidget(self.tree,2)
+        ll.addWidget(editors,3)
         ll.addWidget(self.validation)
-        self.dock("Project",left,Qt.DockWidgetArea.LeftDockWidgetArea)
-        self.dock("Inspector",self.inspector,Qt.DockWidgetArea.RightDockWidgetArea)
+        project_dock=self.dock("Project",left,Qt.DockWidgetArea.LeftDockWidgetArea)
+        inspector_dock=self.dock("Inspector",self.inspector,Qt.DockWidgetArea.RightDockWidgetArea)
 
         center=QWidget()
         layout=QVBoxLayout(center)
@@ -309,6 +310,7 @@ class Studio(QMainWindow):
         layout.addLayout(timeline)
         self.setCentralWidget(center)
 
+        pg.setConfigOption("foreground","#cbd9ee")
         self.plot=pg.PlotWidget(background="#101d30")
         self.plot.setLabel("bottom","Elapsed time",units="s")
         self.plot.showGrid(x=True,y=True,alpha=.2)
@@ -319,7 +321,7 @@ class Studio(QMainWindow):
         pl=QVBoxLayout(plot_panel)
         pl.addWidget(self.plot_kind)
         pl.addWidget(self.plot)
-        self.dock("Scientific plots",plot_panel,Qt.DockWidgetArea.BottomDockWidgetArea)
+        plots_dock=self.dock("Scientific plots",plot_panel,Qt.DockWidgetArea.BottomDockWidgetArea)
         self.cursor=pg.InfiniteLine(angle=90,movable=False,pen=pg.mkPen("#ffffff",width=1))
         self.poll_timer=QTimer(self)
         self.poll_timer.setInterval(40)
@@ -332,6 +334,8 @@ class Studio(QMainWindow):
         self.actions()
         self.setStyleSheet("QMainWindow,QWidget{background:#152238;color:#e3edf8;} QPlainTextEdit,QLineEdit,QComboBox,QTreeWidget,QSpinBox,QDoubleSpinBox{background:#0e1929;color:#edf4fc;border:1px solid #3b5068;} QPushButton{background:#263e58;padding:6px;border:1px solid #57728d;} QPushButton:disabled{color:#738399;} QDockWidget::title{background:#253a52;padding:6px;}")
         self.set_project(project or build_experiment("circular-orbit"))
+        self.resizeDocks([project_dock,inspector_dock],[260,250],Qt.Orientation.Horizontal)
+        self.resizeDocks([plots_dock],[240],Qt.Orientation.Vertical)
 
     def dock(self,name,widget,area):
         dock=QDockWidget(name,self)
@@ -377,6 +381,8 @@ class Studio(QMainWindow):
 
     def edited(self):
         self.revision+=1
+        self.sweep_rows=[]
+        self.sweep_project_id=None
         self.play_timer.stop()
         self.play_button.setText("Play")
         if self.active is not None:
@@ -589,6 +595,7 @@ class Studio(QMainWindow):
                 self.statusBar().showMessage(f"Video saved: {result['frames']} verified frames")
             elif self.worker_revision==self.revision:
                 self.sweep_rows=result
+                self.sweep_project_id=self.current_project().data["provenance"]["experiment"]
                 self.plot_kind.setCurrentText("Sweep error")
                 self.refresh_plot()
                 self.inspector.setPlainText(json.dumps(result,indent=2))
@@ -696,7 +703,9 @@ class Studio(QMainWindow):
         elif kind in {"Energy","Energy error","COM residual","Angular momentum"} and r.project.data["mode"]=="dynamics" and r.diagnostics:
             key={"Energy":"energy_J","Energy error":"energy_scaled_error","COM residual":"com_residual_m"}.get(kind)
             if key is not None:
-                curves=[(key,t,[d[key] for d in r.diagnostics])]
+                rows=r.diagnostics
+                keys=[key]+([k for k in rows[0] if k.endswith("_energy_scaled_error")] if kind=="Energy error" else [])
+                curves=[(k,t,[d[k] for d in rows]) for k in keys]
                 units={"Energy":"J","COM residual":"m"}.get(kind,"")
             else:
                 curves=[("norm",t,[math.sqrt(sum(d[f"angular_momentum_{k}"]**2 for k in "xyz")) for d in r.diagnostics])]
@@ -775,6 +784,12 @@ class Studio(QMainWindow):
 
     def set_view_option(self,attr,value):
         setattr(self.viewport,attr,value)
+        if attr=="light":
+            self.plot.setBackground("#f6f8fc" if value else "#101d30")
+            color="#193653" if value else "#cbd9ee"
+            for axis in ("left","bottom"):
+                self.plot.getAxis(axis).setPen(pg.mkPen(color))
+                self.plot.getAxis(axis).setTextPen(pg.mkPen(color))
         self.viewport.update()
 
     def save_run(self):
@@ -861,7 +876,9 @@ class Studio(QMainWindow):
         filename,_=QFileDialog.getSaveFileName(self,"Save sweep","sweep.json","JSON (*.json)")
         if filename:
             try:
-                id=self.current_project().data["provenance"]["experiment"]
+                id=self.sweep_project_id
+                if Path(filename).exists():
+                    raise FileExistsError(filename)
                 atomic_write(filename,canonical(grid_envelope(self.sweep_rows,id,0))+b"\n")
             except (ValueError,OSError,KeyError) as exc:
                 QMessageBox.warning(self,"Sweep export failed",str(exc))

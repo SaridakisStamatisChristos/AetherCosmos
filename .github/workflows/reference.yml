@@ -1,10 +1,5 @@
 name: Independent Horizons reference acquisition
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'scripts/horizons_reference.py'
-      - '.github/workflows/reference.yml'
   workflow_dispatch:
 permissions:
   contents: read

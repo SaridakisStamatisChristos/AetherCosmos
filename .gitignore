@@ -9,3 +9,7 @@ outputs/
 runs/
 dist/
 build/
+
+qualification/
+wheelhouse/
+wheel smoke/

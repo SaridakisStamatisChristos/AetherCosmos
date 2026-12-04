@@ -1,0 +1,27 @@
+{
+  "parent": "60c45edcf88356eb6b76b4b702d18046df4df367",
+  "branch": "implementation/v1.0-campaigns-a-f",
+  "status": "PARTIAL",
+  "baseline": {
+    "run": 47357285848,
+    "testsPerJob": 51
+  },
+  "reference": {
+    "run": 47359489703,
+    "job": 145132867659,
+    "artifact": 15851314985,
+    "allFourPassed": true,
+    "rawHashesChecked": true
+  },
+  "assumptions": [
+    "No cross-OS bitwise identity claim",
+    "No project license grant",
+    "Hosted runner timing is not reference laptop timing"
+  ],
+  "next": "Observe final scoped and matrix checks; repair any failures; finish outstanding atomic requirement and license review",
+  "blockers": [
+    "Manual visual review of new DPI screenshots",
+    "Final revision gate results",
+    "Full benchmark and independent assurance"
+  ]
+}

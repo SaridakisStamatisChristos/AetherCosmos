@@ -16,7 +16,29 @@ def contact_pairs(m,radii,minimum):
             for j in range(i+1,len(m)) if m[i]>0 or m[j]>0]
 
 
+def compile_contacts(pairs):
+    if not pairs:
+        return None
+    raw=np.asarray(pairs,dtype=float)
+    return raw[:,0].astype(int),raw[:,1].astype(int),raw[:,2]
+
+
+def swept_contacts_compiled(r0,r1,compiled):
+    if compiled is None:
+        return []
+    i,j,limit=compiled
+    a=r0[j]-r0[i]
+    d=(r1[j]-r1[i])-a
+    dd=np.einsum("ij,ij->i",d,d)
+    u=np.clip(np.divide(-np.einsum("ij,ij->i",a,d),dd,out=np.zeros_like(dd),where=dd!=0),0,1)
+    closest=a+u[:,None]*d
+    hits=np.einsum("ij,ij->i",closest,closest)<=limit*limit
+    return list(zip(i[hits].tolist(),j[hits].tolist()))
+
+
 def swept_contacts(r0,r1,pairs):
+    if len(pairs)>4:
+        return swept_contacts_compiled(r0,r1,compile_contacts(pairs))
     hits=[]
     for i,j,limit in pairs:
         a=r0[j]-r0[i]
@@ -48,6 +70,7 @@ def simulate_dynamics(project,on_progress=None,cancel_token=None):
     v=np.array([b.velocity_m_s for b in p.bodies])
     n=len(m)
     pairs=contact_pairs(m,radii,s.min_separation_m) if s.kind!="inertial" else []
+    compiled=compile_contacts(pairs)
     if swept_contacts(r,r,pairs):
         raise ValidationError("bodies","initial_contact","initial contact/overlap")
     grid=np.linspace(0,s.duration_s,round(s.duration_s/s.sample_s)+1)
@@ -91,12 +114,12 @@ def simulate_dynamics(project,on_progress=None,cancel_token=None):
                     h=np.cross(rr,vv)
                     e=kinetic-potential
                     if j not in tracer_initial:
-                        tracer_initial[j]=(e,h,max(kinetic+potential,1e-300))
-                    e0,h0,scale=tracer_initial[j]
+                        tracer_initial[j]=(e,h,max(kinetic+potential,1e-300),max(np.linalg.norm(h),np.linalg.norm(rr)*np.linalg.norm(vv),1e-300))
+                    e0,h0,scale,hscale=tracer_initial[j]
                     row[f"{ids[j]}_specific_energy_m2_s2"]=float(e)
                     row[f"{ids[j]}_energy_scaled_error"]=float(abs(e-e0)/scale)
                     row[f"{ids[j]}_angular_momentum_scaled_error"]=float(
-                        np.linalg.norm(h-h0)/max(np.linalg.norm(h0),1e-300))
+                        np.linalg.norm(h-h0)/hscale)
             rows.append({"time_s":float(t),**row})
         times.append(float(t))
         positions.append(r.copy())
@@ -144,7 +167,7 @@ def simulate_dynamics(project,on_progress=None,cancel_token=None):
                         break
                     vh=v+.5*s.step_s*a
                     rn=r+s.step_s*vh
-                    hit=swept_contacts(r,rn,pairs)
+                    hit=swept_contacts_compiled(r,rn,compiled) if len(pairs)>4 else swept_contacts(r,rn,pairs)
                     if hit:
                         status,reason="event_stopped","POTENTIAL_CONTACT_UNRESOLVED"
                         events.extend({"kind":reason,"time_lower_s":(k-1)*s.step_s,

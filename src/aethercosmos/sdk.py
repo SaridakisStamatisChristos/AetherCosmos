@@ -1,14 +1,17 @@
 from pathlib import Path
 import os
 import tempfile
+from typing import Any,Callable,Iterable
 
 from .bundle import save_bundle
 from .errors import ValidationError
 from .integrators import simulate_dynamics
-from .models import validate_project
+from .models import Project,validate_project
+from .result import RunResult,CancelToken
 
 
-def simulate(project,on_progress=None,cancel_token=None):
+def simulate(project: Project | dict[str,Any],on_progress: Callable[[float],None] | None=None,
+             cancel_token: CancelToken | None=None) -> RunResult:
     p=validate_project(project)
     if p.data["mode"]=="dynamics":
         return simulate_dynamics(p,on_progress,cancel_token)
@@ -16,7 +19,7 @@ def simulate(project,on_progress=None,cancel_token=None):
     return simulate_astronomy(p,on_progress,cancel_token)
 
 
-def export_run(run,destination,formats=("csv","npz")):
+def export_run(run: RunResult,destination: str | Path,formats: Iterable[str]=("csv","npz")) -> Path:
     requested=set(formats)
     if not requested or not requested<={"csv","npz","json","svg","png"}:
         raise ValidationError("formats","unsupported","choose csv,npz,json,svg,png")

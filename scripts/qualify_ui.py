@@ -1,0 +1,65 @@
+"""Actual offscreen desktop evidence, with explicit scale set by caller."""
+import json
+import os
+from pathlib import Path
+import statistics
+import time
+
+from PySide6.QtWidgets import QApplication
+from aethercosmos.experiments import run_experiment
+from aethercosmos.studio import Studio
+from aethercosmos import simulate
+from benchmarks.run import workload
+
+
+def main():
+    out=Path("qualification")
+    out.mkdir(exist_ok=True)
+    app=QApplication.instance() or QApplication([])
+    scale=os.environ.get("QT_SCALE_FACTOR","1")
+    for name in ("inclined-orbit","binary-star","step-convergence","sun-horizon"):
+        run=run_experiment(name,{"samples":25} if name=="sun-horizon" else {"steps":128})
+        assert run.status=="completed",run.metadata
+        w=Studio(run.project)
+        w.resize(1280,720)
+        w.show()
+        w.show_run(run)
+        w.slider.setValue(len(run.time_s)//2)
+        app.processEvents()
+        for control in (w.run_button,w.cancel_button,w.play_button,w.slider,w.projection,w.reference):
+            assert control.isVisible() and control.width()>0 and control.height()>0
+            assert w.rect().contains(control.mapTo(w,control.rect().center()))
+        assert w.grab().save(str(out/f"studio-{name}-scale-{scale}.png"))
+        w.close()
+        app.processEvents()
+    if scale=="1":
+        p=workload(16,42)
+        p["solver"].update(steps_per_sample=8)
+        run=simulate(p)
+        assert run.status=="completed",run.metadata
+        w=Studio(run.project)
+        w.resize(1280,720)
+        w.show()
+        w.show_run(run)
+        app.processEvents()
+        values=[]
+        # Exercise 16 bodies and full 2,000-vertex trail budget near trajectory end.
+        for i in range(60):
+            w.slider.setValue(len(run.time_s)-1-i%3)
+            t=time.perf_counter()
+            w.viewport.repaint()
+            w.viewport.grab()
+            app.processEvents()
+            values.append((time.perf_counter()-t)*1000)
+        median=statistics.median(values)
+        report={"body_count":16,"samples":len(run.time_s),"trail_limit":2000,"frame_ms":values,
+                "median_ms":median,"median_fps":1000/median,"p95_ms":sorted(values)[56],
+                "target_fps":30,"target_p95_ms":50,"hosted_runner_not_reference_laptop":True}
+        (out/"viewport-timing.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
+        print(json.dumps(report))
+        w.close()
+        app.processEvents()
+
+
+if __name__=="__main__":
+    main()

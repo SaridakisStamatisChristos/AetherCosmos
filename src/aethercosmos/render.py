@@ -67,7 +67,11 @@ def _plot_series(run):
                  [math.degrees(r["altitude_rad"]) for r in run.diagnostics if r["body_id"]==id])
                  for id in run.body_ids]
     if mode=="dynamics" and run.diagnostics:
-        return "Scaled energy residual", [("energy",run.time_s,[r["energy_scaled_error"] for r in run.diagnostics])]
+        rows=run.diagnostics
+        keys=[k for k in rows[0] if k.endswith("_energy_scaled_error")]
+        if keys:
+            return "Tracer specific energy residual",[(k.removesuffix("_energy_scaled_error"),run.time_s,[r[k] for r in rows]) for k in keys]
+        return "Massive-system energy residual", [("energy",run.time_s,[r["energy_scaled_error"] for r in rows])]
     if run.velocity_m_s is not None:
         return "Speed (m/s)",[(id,run.time_s,np.linalg.norm(run.velocity_m_s[:,j],axis=1))
                              for j,id in enumerate(run.body_ids)]

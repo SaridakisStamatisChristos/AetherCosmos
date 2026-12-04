@@ -51,15 +51,23 @@ jobs:
           "$py" -m pip install -r locks/dev.txt
           "$py" -m pip check
           "$py" -m ruff check .
-          "$py" -m pytest -q
+          mkdir -p qualification
+          "$py" -m mypy --follow-imports=silent --ignore-missing-imports src/aethercosmos/units.py src/aethercosmos/sdk.py
+          "$py" -m pytest -q --junitxml=qualification/junit.xml
+          "$py" -m pytest -q -s tests/test_horizons_pinned.py
           "$py" scripts/verify_offline.py
           "$py" -m aethercosmos.cli doctor --json
           "$py" -m aethercosmos.cli validate examples/projects/circular.json
           "$py" -m build --no-isolation
+          "$py" scripts/fresh_wheel.py
           "$py" scripts/qualify_release.py
+          "$py" scripts/check_video_frames.py
+          QT_SCALE_FACTOR=1 "$py" -m scripts.qualify_ui
+          QT_SCALE_FACTOR=1.5 "$py" -m scripts.qualify_ui
           "$py" scripts/license_inventory.py --out qualification/licenses.json
           "$py" -m pip freeze > qualification/installed.txt
           cp wheelhouse/manifest.json qualification/wheelhouse.json
+          "$py" -c "import hashlib, pathlib; print(hashlib.sha256(pathlib.Path(\"qualification/wheelhouse.json\").read_bytes()).hexdigest())"
           git rev-parse HEAD > qualification/tested-revision.txt
       - uses: actions/upload-artifact@v4
         if: always()
