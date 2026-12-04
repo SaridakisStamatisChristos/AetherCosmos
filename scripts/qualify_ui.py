@@ -6,6 +6,7 @@ import statistics
 import time
 
 from PySide6.QtWidgets import QApplication
+from PySide6.QtGui import QRawFont
 from aethercosmos.experiments import run_experiment
 from aethercosmos.studio import Studio
 from aethercosmos import simulate
@@ -26,6 +27,10 @@ def main():
         w.show_run(run)
         w.slider.setValue(len(run.time_s)//2)
         app.processEvents()
+        font=QRawFont.fromFont(w.run_button.font())
+        glyphs=font.glyphIndexesForString('Run 0123 Ω')
+        assert font.isValid() and all(glyphs) and len(set(glyphs))>=8
+        assert font.alphaMapForGlyph(glyphs[0]).width()>0
         for control in (w.run_button,w.cancel_button,w.play_button,w.slider,w.projection,w.reference):
             assert control.isVisible() and control.width()>0 and control.height()>0
             assert w.rect().contains(control.mapTo(w,control.rect().center()))

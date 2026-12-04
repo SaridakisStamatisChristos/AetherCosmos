@@ -32,3 +32,5 @@ Build/test tooling is separately licensed; exact versions are in locks/dev.txt a
 The small numerical test fixture `tests/fixtures/horizons-2025-01-01.json` attributes NASA/JPL Horizons API v1.2 and retains query parameters and SHA-256 digests of the source responses. [NASA/JPL Horizons documentation](https://ssd.jpl.nasa.gov/horizons/), [JPL data and image policy](https://www.jpl.nasa.gov/jpl-image-use-policy/). No NASA/JPL endorsement is claimed; no full ephemeris kernel is distributed. Astropy builtin ephemerides and IERS tables are obtained through the separately licensed dependencies. Their validity intervals and provenance are recorded in scientific results.
 
 The graphical README assets are original programmatically authored diagrams, not third-party imagery. Actual CI screenshots and movies remain in qualification artifacts.
+
+The studio registers DejaVu Sans from the installed Matplotlib package for local Qt rendering. AetherCosmos does not copy, bundle or distribute the font itself; the notices included in the Matplotlib distribution govern it.

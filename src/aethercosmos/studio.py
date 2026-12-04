@@ -2,13 +2,14 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 import json
+from importlib.resources import files
 import math
 from pathlib import Path
 import threading
 
 import numpy as np
 from PySide6.QtCore import Qt,QTimer,QPointF
-from PySide6.QtGui import QAction,QColor,QPainter,QPen,QFont,QTextCursor
+from PySide6.QtGui import QAction,QColor,QPainter,QPen,QFont,QTextCursor,QFontDatabase,QRawFont
 from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QDockWidget,QTreeWidget,
     QTreeWidgetItem,QPlainTextEdit,QVBoxLayout,QHBoxLayout,QLabel,QPushButton,QSlider,
     QSpinBox,QDoubleSpinBox,QComboBox,QFileDialog,QMessageBox,QCheckBox,QFormLayout,
@@ -17,12 +18,39 @@ import pyqtgraph as pg
 
 from .bundle import save_bundle
 from .elements import orbital_elements
+from .errors import MissingCapability
 from .experiments import build_experiment,experiment_info,list_experiments,sweep
 from .models import strict_loads,validate_project
 from .result import CancelToken
 from .scene import Camera,PALETTE,scene_at,sky_rows,sky_point
 from .sdk import simulate
 from .storage import load_project,save_project
+
+
+def initialize_studio_font():
+    """Use the installed Matplotlib font locally, including Qt offscreen on Windows.
+
+    No font files are copied, downloaded or redistributed by AetherCosmos.
+    """
+    app=QApplication.instance()
+    if app is None:
+        raise MissingCapability("studio requires a QApplication")
+    family=app.property("aethercosmos_font_family")
+    if not family:
+        resource=files("matplotlib").joinpath("mpl-data","fonts","ttf","DejaVuSans.ttf")
+        font_id=QFontDatabase.addApplicationFont(str(resource))
+        families=QFontDatabase.applicationFontFamilies(font_id) if font_id>=0 else []
+        if not families:
+            raise MissingCapability("cannot register installed studio font")
+        family=families[0]
+        app.setFont(QFont(family,9))
+        app.setProperty("aethercosmos_font_family",family)
+    font=QFont(family,9)
+    raw=QRawFont.fromFont(font)
+    text="AetherCosmos 0123456789 Ω · °"
+    if not raw.isValid() or not all(raw.supportsCharacter(ord(c)) for c in text):
+        raise MissingCapability("studio font cannot render required scientific labels")
+    return font
 
 
 class Viewport(QWidget):
@@ -60,7 +88,9 @@ class Viewport(QWidget):
         ink=QColor("#dce8f8" if dark else "#183047")
         grid=QColor("#304052" if dark else "#c5cfda")
         p.fillRect(self.rect(),QColor("#0c1729" if dark else "#f7f9fc"))
-        p.setFont(QFont("Sans Serif",10))
+        font=QFont(QApplication.font())
+        font.setPointSize(10)
+        p.setFont(font)
         if self.run is None or not len(self.run.time_s):
             p.setPen(ink)
             p.drawText(20,35,"Open or run a scientific experiment")
@@ -185,7 +215,9 @@ class Viewport(QWidget):
 
 class Studio(QMainWindow):
     def __init__(self,project=None):
+        font=initialize_studio_font()
         super().__init__()
+        self.setFont(font)
         self.setWindowTitle("AetherCosmos · scientific workstation")
         self.resize(1380,850)
         self.setMinimumSize(1080,620)

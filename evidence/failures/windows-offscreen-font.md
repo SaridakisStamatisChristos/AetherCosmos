@@ -1,0 +1,4 @@
+# Manual Windows screenshot review
+Observed after the otherwise green development run 47362255321 (Windows 3.11 artifact 15855152119). All eight 100%/150% DPI studio screenshots rendered labels as missing-glyph squares; the orbital geometry itself rendered. Prior headless checks verified control bounds and image existence, not glyphs. This is an observed offscreen artifact defect, not proof every native Windows desktop exhibits it.
+
+Repair: register the local DejaVu Sans resource from the already installed Matplotlib distribution using QFontDatabase, set the application/widget font and use it in the painter. Validate distinct glyph IDs and raster glyph availability. No new dependency, network or copied font bytes. Re-run all desktop and package lanes and inspect fresh images. Prior screenshots retained as evidence, not relabeled.
