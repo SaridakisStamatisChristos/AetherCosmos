@@ -124,6 +124,8 @@ class Viewport(QWidget):
                 p.drawText(QPointF(xy[0]+8,xy[1]-8),row["body_id"])
             p.setPen(ink)
             p.drawText(12,21,"Apparent local sky · azimuth east of north · zero refraction")
+            site=run.project.data["observer"]
+            p.drawText(12,39,f"Site {site['lat_deg']:.3f}°, {site['lon_deg']:.3f}° · {site['height_m']:.0f} m")
         else:
             scene=scene_at(run,self.index,self.camera,w,h,reference=self.reference)
             self.scene=scene
@@ -347,7 +349,7 @@ class Studio(QMainWindow):
         self.plot.setLabel("bottom","Elapsed time",units="s")
         self.plot.showGrid(x=True,y=True,alpha=.2)
         self.plot_kind=QComboBox()
-        self.plot_kind.addItems(["Speed","Distance","Position X","Energy","Energy error","Angular momentum","COM residual","Orbital eccentricity","Apoapsis","Altitude","Azimuth","Right ascension","Declination","Comparison error","Sweep error"])
+        self.plot_kind.addItems(["Speed","Distance","Position X","Energy","Energy error","Angular momentum","Angular momentum error","Momentum error","COM residual","Orbital eccentricity","Apoapsis","Altitude","Azimuth","Azimuth unwrapped","Right ascension","Right ascension unwrapped","Declination","Comparison error","Sweep error"])
         self.plot_kind.currentTextChanged.connect(self.refresh_plot)
         plot_panel=QWidget()
         pl=QVBoxLayout(plot_panel)
@@ -623,6 +625,8 @@ class Studio(QMainWindow):
                     self.show_run(result)
                 else:
                     self.statusBar().showMessage("Historical result retained; stale revision not displayed")
+            elif self.job_kind=="bundle":
+                self.statusBar().showMessage(f"Verified bundle saved: {result}")
             elif self.job_kind=="video":
                 self.statusBar().showMessage(f"Video saved: {result['frames']} verified frames")
             elif self.worker_revision==self.revision:
@@ -651,7 +655,13 @@ class Studio(QMainWindow):
     def show_run(self,r):
         if self.active is not None and self.active is not r:
             self.previous=self.active
+        previous_mode=self.active.project.data["mode"] if self.active is not None else None
         self.active=r
+        mode=r.project.data["mode"]
+        if previous_mode!=mode or self.plot_kind.currentText()=="Sweep error":
+            self.plot_kind.blockSignals(True)
+            self.plot_kind.setCurrentText("Altitude" if mode=="observation" else "Position X" if mode=="ephemeris" else "Speed")
+            self.plot_kind.blockSignals(False)
         from .experiment_metrics import measured_summary
         self.measured=measured_summary(r)
         self.viewport.set_run(r)
@@ -735,12 +745,12 @@ class Studio(QMainWindow):
         elif kind=="Position X":
             curves=[(id,t,r.position_m[:,j,0]) for j,id in enumerate(r.body_ids)]
             units="m"
-        elif kind in {"Energy","Energy error","COM residual","Angular momentum"} and r.project.data["mode"]=="dynamics" and r.diagnostics:
-            key={"Energy":"energy_J","Energy error":"energy_scaled_error","COM residual":"com_residual_m"}.get(kind)
+        elif kind in {"Energy","Energy error","COM residual","Angular momentum","Angular momentum error","Momentum error"} and r.project.data["mode"]=="dynamics" and r.diagnostics:
+            key={"Energy":"energy_J","Energy error":"energy_scaled_error","COM residual":"com_residual_m","Angular momentum error":"angular_momentum_scaled_error","Momentum error":"momentum_scaled_error"}.get(kind)
             if key is not None:
                 rows=r.diagnostics
                 keys=[key]+([k for k in rows[0] if k.endswith("_energy_scaled_error")] if kind=="Energy error" else [])
-                curves=[(k,t,[d[k] for d in rows]) for k in keys]
+                curves=[(k,t,[d.get(k,np.nan) for d in rows]) for k in keys]
                 units={"Energy":"J","COM residual":"m"}.get(kind,"")
             else:
                 curves=[("norm",t,[math.sqrt(sum(d[f"angular_momentum_{k}"]**2 for k in "xyz")) for d in r.diagnostics])]
@@ -755,13 +765,18 @@ class Studio(QMainWindow):
                     vals=[np.nan if x is None else x for x in vals]
                     units="m" if kind=="Apoapsis" else ""
                     curves.append((id,t,vals))
-        elif kind in {"Altitude","Declination","Azimuth","Right ascension"} and r.project.data["mode"]=="observation":
-            key={"Altitude":"altitude_rad","Declination":"dec_rad","Azimuth":"azimuth_rad","Right ascension":"ra_rad"}[kind]
+        elif kind in {"Altitude","Declination","Azimuth","Azimuth unwrapped","Right ascension","Right ascension unwrapped"} and r.project.data["mode"]=="observation":
+            key={"Altitude":"altitude_rad","Declination":"dec_rad","Azimuth":"azimuth_rad","Right ascension":"ra_rad"}[kind.removesuffix(" unwrapped")]
             for id in r.body_ids:
                 rows=[x for x in r.diagnostics if x["body_id"]==id]
                 values=np.array([np.nan if x[key] is None else math.degrees(x[key]) for x in rows])
                 if kind in {"Azimuth","Right ascension"}:
                     values[1:][np.abs(np.diff(values))>180]=np.nan
+                elif kind.endswith(" unwrapped"):
+                    valid=np.flatnonzero(np.isfinite(values))
+                    for segment in np.split(valid,np.where(np.diff(valid)>1)[0]+1):
+                        if len(segment):
+                            values[segment]=np.degrees(np.unwrap(np.radians(values[segment])))
                 curves.append((id,[x["time_s"] for x in rows],values))
             units="deg"
         elif kind=="Comparison error" and self.previous is not None and self.previous.body_ids==r.body_ids and np.array_equal(self.previous.time_s,t) and self.previous.project.frame==r.project.frame:
@@ -775,8 +790,8 @@ class Studio(QMainWindow):
             self.plot.addLegend()
         for j,(label,x,y) in enumerate(curves):
             self.plot.plot(x,y,pen=pg.mkPen(PALETTE[j%len(PALETTE)],width=1.5),name=label)
-        if not curves:
-            self.plot.setTitle("Unavailable for this result or comparison grid")
+        if not curves or not any(np.isfinite(y).any() for _,_,y in curves):
+            self.plot.setTitle("Undefined or unavailable for this model / comparison grid")
         else:
             self.plot.setTitle("")
         for event in r.events:
@@ -828,14 +843,15 @@ class Studio(QMainWindow):
         self.viewport.update()
 
     def save_run(self):
-        if self.active is None:
+        if self.active is None or self.future is not None:
             return
         filename,_=QFileDialog.getSaveFileName(self,"New run directory","","Run directory (*)")
         if filename:
-            try:
-                save_bundle(self.active,filename)
-            except (OSError,ValueError) as exc:
-                QMessageBox.warning(self,"Export failed",str(exc))
+            self.job_kind="bundle"
+            self.token=CancelToken()
+            self.worker_revision=self.revision
+            self.progress_value=0.
+            self.future=self.executor.submit(save_bundle,self.active,filename,cancel_token=self.token)
 
     def reset_experiment(self):
         try:
