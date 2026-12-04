@@ -168,3 +168,16 @@ def sky_point(azimuth,altitude,width,height):
     scale=.42*min(width,height)
     radius=(math.pi/2-altitude)/(math.pi/2)*scale
     return width/2+radius*math.sin(azimuth),height/2-radius*math.cos(azimuth)
+
+
+def angular_plot_degrees(radians,*,unwrap=False):
+    """Keep unknown values as gaps; unwrap only contiguous finite segments."""
+    values=np.array([np.nan if v is None else math.degrees(v) for v in radians],dtype=float)
+    if unwrap:
+        valid=np.flatnonzero(np.isfinite(values))
+        for segment in np.split(valid,np.where(np.diff(valid)>1)[0]+1):
+            if len(segment):
+                values[segment]=np.degrees(np.unwrap(np.radians(values[segment])))
+    else:
+        values[1:][np.abs(np.diff(values))>180]=np.nan
+    return values

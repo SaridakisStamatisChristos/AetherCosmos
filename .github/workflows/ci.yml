@@ -63,6 +63,7 @@ jobs:
           "$py" -m aethercosmos.cli validate examples/projects/circular.json
           "$py" -m build --no-isolation
           "$py" scripts/fresh_wheel.py
+          "$py" scripts/documented_cli.py
           "$py" scripts/qualify_release.py
           "$py" scripts/check_video_frames.py
           QT_SCALE_FACTOR=1 "$py" -m scripts.qualify_ui

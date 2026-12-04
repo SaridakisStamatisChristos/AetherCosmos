@@ -50,6 +50,33 @@ def swept_contacts(r0,r1,pairs):
     return hits
 
 
+def scan_contact_segment(dense,left,right,n,pairs):
+    """Classify transverse roots vs conservative chord ambiguity on one accepted segment.
+
+    A chord candidate without a bracket is an interval, never an exact root.
+    Sampling cannot prove absence of all grazing events.
+    """
+    scan=np.linspace(left,right,17)
+    states=[dense(t)[:3*n].reshape(n,3) for t in scan]
+    roots=[]
+    uncertain=[]
+    for i,j,limit in pairs:
+        def guard(t):
+            q=dense(t)[:3*n].reshape(n,3)
+            return float(np.linalg.norm(q[j]-q[i])-limit)
+        g=[float(np.linalg.norm(q[j]-q[i])-limit) for q in states]
+        for k in range(len(scan)-1):
+            if g[k]>0 and g[k+1]<=0:
+                tol=max(np.nextafter(0.,1.),4*np.finfo(float).eps*max(abs(left),abs(right)))
+                root=brentq(guard,scan[k],scan[k+1],xtol=tol,rtol=1e-14)
+                roots.append((root,i,j))
+                break
+            if g[k]<=0 or swept_contacts(states[k],states[k+1],[(i,j,limit)]):
+                uncertain.append((float(scan[k]),float(scan[k+1]),i,j))
+                break
+    return roots,uncertain
+
+
 def verlet_step(r,v,a,h,force):
     """Signed internal step for a position-only acceleration function."""
     vh=v+.5*h*a
@@ -217,26 +244,8 @@ def simulate_dynamics(project,on_progress=None,cancel_token=None):
                         status,reason="failed","adaptive solver made no time progress"
                         break
                     dense=solver.dense_output()
-                    # Sample accepted segment and root inbound transverse brackets.
-                    # Chord candidates with no bracket are unresolved; not exhaustive for grazing.
-                    scan=np.linspace(left,right,17)
-                    states=[dense(t)[:3*n].reshape(n,3) for t in scan]
-                    roots=[]
-                    uncertain=[]
-                    for i,j,limit in pairs:
-                        def guard(t):
-                            q=dense(t)[:3*n].reshape(n,3)
-                            return float(np.linalg.norm(q[j]-q[i])-limit)
-                        g=[float(np.linalg.norm(q[j]-q[i])-limit) for q in states]
-                        for k in range(len(scan)-1):
-                            if g[k]>0 and g[k+1]<=0:
-                                root=brentq(guard,scan[k],scan[k+1],xtol=max(np.nextafter(0.,1.),4*np.finfo(float).eps*max(abs(left),abs(right))),rtol=1e-14)
-                                roots.append((root,i,j))
-                                break
-                            if g[k]>0 and g[k+1]>0 and swept_contacts(states[k],states[k+1],[(i,j,limit)]):
-                                uncertain.append((scan[k],i,j))
-                                break
-                    terminal=min([x[0] for x in roots+uncertain],default=math.inf)
+                    roots,uncertain=scan_contact_segment(dense,left,right,n,pairs)
+                    terminal=min([x[0] for x in roots]+[x[0] for x in uncertain],default=math.inf)
                     while cursor<len(grid) and grid[cursor]<min(right,terminal):
                         y=dense(grid[cursor])
                         append(grid[cursor],y[:3*n].reshape(n,3),y[3*n:].reshape(n,3))
@@ -244,9 +253,15 @@ def simulate_dynamics(project,on_progress=None,cancel_token=None):
                     if math.isfinite(terminal):
                         status="event_stopped"
                         reason="POTENTIAL_CONTACT_UNRESOLVED" if any(x[0]==terminal for x in uncertain) else "CONTACT"
-                        for t,i,j in sorted(roots+uncertain):
-                            if abs(t-terminal)<=max(1e-9,abs(terminal)*1e-9):
-                                events.append({"kind":reason,"time_s":float(t),"body_ids":[ids[i],ids[j]]})
+                        tolerance=max(1e-12,abs(terminal)*1e-9)
+                        for lo,hi,i,j in sorted(uncertain):
+                            if abs(lo-terminal)<=tolerance:
+                                events.append({"kind":"POTENTIAL_CONTACT_UNRESOLVED",
+                                               "time_lower_s":lo,"time_upper_s":hi,"body_ids":[ids[i],ids[j]]})
+                        for t,i,j in sorted(roots):
+                            if abs(t-terminal)<=tolerance:
+                                events.append({"kind":"CONTACT","time_s":float(t),"body_ids":[ids[i],ids[j]]})
+                        events.sort(key=lambda e:(e.get("time_s",e.get("time_lower_s")),e["body_ids"]))
                         if reason=="CONTACT" and terminal>times[-1]:
                             y=dense(terminal)
                             append(terminal,y[:3*n].reshape(n,3),y[3*n:].reshape(n,3))

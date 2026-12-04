@@ -22,7 +22,7 @@ from .errors import MissingCapability
 from .experiments import build_experiment,experiment_info,list_experiments,sweep
 from .models import strict_loads,validate_project
 from .result import CancelToken
-from .scene import Camera,PALETTE,scene_at,sky_point,prepare_scene
+from .scene import Camera,PALETTE,scene_at,sky_point,prepare_scene,angular_plot_degrees
 from .sdk import simulate
 from .storage import load_project,save_project
 
@@ -188,6 +188,8 @@ class Viewport(QWidget):
                 marker=6. if self.selection!=j else 9.
                 if self.physical and mode=="dynamics":
                     marker=run.project.bodies[j].radius_m/scene["radius_m"]*.42*min(w,h)*self.camera.zoom
+                    if self.camera.projection=="perspective":
+                        marker*=3./(3.-scene["depth"][j])
                     marker=max(0.,min(marker,2*max(w,h)))
                 p.setPen(QPen(color,1))
                 p.setBrush(color)
@@ -792,14 +794,10 @@ class Studio(QMainWindow):
             key={"Altitude":"altitude_rad","Declination":"dec_rad","Azimuth":"azimuth_rad","Right ascension":"ra_rad"}[kind.removesuffix(" unwrapped")]
             for id in r.body_ids:
                 rows=[x for x in r.diagnostics if x["body_id"]==id]
-                values=np.array([np.nan if x[key] is None else math.degrees(x[key]) for x in rows])
-                if kind in {"Azimuth","Right ascension"}:
-                    values[1:][np.abs(np.diff(values))>180]=np.nan
-                elif kind.endswith(" unwrapped"):
-                    valid=np.flatnonzero(np.isfinite(values))
-                    for segment in np.split(valid,np.where(np.diff(valid)>1)[0]+1):
-                        if len(segment):
-                            values[segment]=np.degrees(np.unwrap(np.radians(values[segment])))
+                if kind.removesuffix(" unwrapped") in {"Azimuth","Right ascension"}:
+                    values=angular_plot_degrees([x[key] for x in rows],unwrap=kind.endswith(" unwrapped"))
+                else:
+                    values=np.array([np.nan if x[key] is None else math.degrees(x[key]) for x in rows])
                 curves.append((id,[x["time_s"] for x in rows],values))
             units="deg"
         elif kind=="Comparison error" and self.previous is not None and self.previous.body_ids==r.body_ids and np.array_equal(self.previous.time_s,t) and self.previous.project.frame==r.project.frame:
