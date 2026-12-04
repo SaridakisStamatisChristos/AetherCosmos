@@ -10,6 +10,18 @@ from .errors import ValidationError
 from .models import Project, canonical
 
 
+class ProgressCallbackError(RuntimeError):
+    pass
+
+
+def report_progress(callback,value):
+    if callback is not None:
+        try:
+            callback(float(value))
+        except Exception as exc:
+            raise ProgressCallbackError(f'progress callback failed: {exc}') from exc
+
+
 class CancelToken:
     def __init__(self):
         self._event = threading.Event()
@@ -98,6 +110,12 @@ class RunResult:
             prefix=t[:-1] if status=='event_stopped' else t
             if len(prefix)>len(grid) or not np.array_equal(prefix,grid[:len(prefix)]) or t[-1]>grid[-1]:
                 raise ValidationError('time_s','grid','invalid partial result grid')
+        if run_id is not None and (not isinstance(run_id,str) or not run_id.strip() or len(run_id)>256):
+            raise ValidationError("run_id","identity","bounded nonempty string required")
+        if any(not isinstance(x,(list,tuple)) for x in (events,diagnostics,warnings)):
+            raise ValidationError("result","metadata","events, diagnostics and warnings must be sequences")
+        if any(not isinstance(x,dict) for x in (*events,*diagnostics)) or any(not isinstance(x,str) for x in warnings):
+            raise ValidationError("result","metadata","invalid event, diagnostic or warning record")
         if metadata is not None and not isinstance(metadata,dict):
             raise ValidationError('metadata','type','object required')
         if status=="completed":

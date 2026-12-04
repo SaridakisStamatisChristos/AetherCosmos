@@ -7,7 +7,7 @@ from scipy.optimize import brentq
 
 from .errors import ValidationError
 from .forces import accelerations, diagnostics, Singularity
-from .result import RunResult
+from .result import RunResult,report_progress
 from .models import validate_project
 
 
@@ -143,8 +143,7 @@ def simulate_dynamics(project,on_progress=None,cancel_token=None):
         return None
 
     def progress(t):
-        if on_progress is not None:
-            on_progress(min(1.,float(t/s.duration_s)))
+        report_progress(on_progress,min(1.,float(t/s.duration_s)))
 
     def accel(x):
         nonlocal nfev
@@ -169,6 +168,12 @@ def simulate_dynamics(project,on_progress=None,cancel_token=None):
                     progress(t)
             elif s.kind=="verlet":
                 a=accel(r)
+                for i,j,_ in pairs:
+                    distance=np.linalg.norm(r[j]-r[i])
+                    if (s.step_s*np.linalg.norm(v[j]-v[i])/distance>.1 or
+                        s.step_s**2*np.linalg.norm(a[j]-a[i])/distance>.01):
+                        warnings.append('Initial fixed step is large relative to pair motion; refine and compare convergence')
+                        break
                 total=(len(grid)-1)*s.steps_per_sample
                 for k in range(1,total+1):
                     stop=check()

@@ -193,6 +193,20 @@ def load_bundle(path):
                     raise ValidationError("trajectory.csv","identity","CSV disagrees with states")
         if next(reader,None) is not None:
             raise ValidationError("trajectory.csv","shape","unexpected extra rows")
+    # Reconcile the independently readable diagnostics table, not just its hash.
+    with (root/"diagnostics.csv").open(encoding="utf-8",newline="") as stream:
+        reader=csv.reader(stream)
+        rows=run.diagnostics
+        if rows:
+            keys=list(rows[0])
+            if next(reader,None)!=keys:
+                raise ValidationError("diagnostics.csv","header","invalid diagnostic columns")
+            for row in rows:
+                expected=["" if row.get(key) is None else str(row[key]) for key in keys]
+                if next(reader,None)!=expected:
+                    raise ValidationError("diagnostics.csv","identity","diagnostic table disagrees with JSON")
+        if next(reader,None) is not None:
+            raise ValidationError("diagnostics.csv","shape","unexpected rows")
     if run.content_hash!=manifest["content_hash"] or list(run.position_m.shape)!=manifest["shape"] or list(run.body_ids)!=manifest["body_ids"]:
         raise ValidationError("manifest","identity","state identity mismatch")
     return run

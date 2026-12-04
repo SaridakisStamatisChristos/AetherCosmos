@@ -45,6 +45,8 @@ def load_table(csv_path,sidecar_path):
     if epoch.kind!="astronomical" or frame.position_type!="geometric" or frame.axes!="ICRS":
         raise ValidationError("table","frame","astronomical geometric ICRS table required")
     units=raw.get("units",{})
+    if not isinstance(units,dict) or frame.origin not in {"ssb","sun","earth"}:
+        raise ValidationError("table","descriptor","explicit supported origin and units required")
     ids=raw.get("target")
     source=raw.get("source")
     if not isinstance(ids,str) or not ids or not isinstance(source,str) or not source:

@@ -3,6 +3,8 @@ import hashlib
 from functools import lru_cache
 from importlib.resources import files
 import json
+import re
+from datetime import date
 from typing import Any
 
 import numpy as np
@@ -34,6 +36,9 @@ def strict_loads(data: str, max_bytes: int = 2_000_000) -> Any:
         x=float(value)
         if not np.isfinite(x):
             raise ValidationError("$","finite","nonfinite numeric literal")
+        significand=value.lower().split("e",1)[0]
+        if x==0 and any(c in "123456789" for c in significand):
+            raise ValidationError("$","underflow","numeric literal loses nonzero magnitude")
         return x
 
     if len(data.encode("utf-8")) > max_bytes:
@@ -94,7 +99,20 @@ class Epoch:
         if raw.get("kind") != "astronomical" or raw.get("scale") not in {"utc","tai","tt","tdb","ut1"}:
             raise ValidationError("epoch", "scale", "invalid epoch or time scale")
         if "iso" in raw and not ({"jd1","jd2"} & raw.keys()):
-            return cls("astronomical", scale=raw["scale"], iso=string(raw["iso"], "epoch.iso"))
+            iso=string(raw["iso"],"epoch.iso")
+            match=re.fullmatch(r"(\d{4}-\d{2}-\d{2})(?:T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?)?",iso)
+            if match is None:
+                raise ValidationError("epoch.iso","format","expected ISO calendar date or isot timestamp")
+            try:
+                date.fromisoformat(match[1])
+            except ValueError as exc:
+                raise ValidationError("epoch.iso","date","invalid calendar date") from exc
+            if match[2] is not None:
+                hour,minute,second=map(int,match.groups()[1:])
+                leap=second==60 and raw["scale"]=="utc" and hour==23 and minute==59
+                if hour>23 or minute>59 or (second>59 and not leap):
+                    raise ValidationError("epoch.iso","time","invalid clock time")
+            return cls("astronomical",scale=raw["scale"],iso=iso)
         if "iso" not in raw and {"jd1","jd2"} <= raw.keys():
             return cls("astronomical", scale=raw["scale"],
                        jd1=number(raw["jd1"],"epoch.jd1"), jd2=number(raw["jd2"],"epoch.jd2"))
@@ -140,7 +158,10 @@ class Body:
         name = string(raw.get("id"), "body.id")
         mass = raw.get("mass_kg")
         if "mu_m3_s2" in raw:
-            derived = number(raw["mu_m3_s2"], "body.mu", 0) / gravity
+            mu=number(raw["mu_m3_s2"],"body.mu",0)
+            derived=mu/gravity
+            if mu!=0 and derived==0:
+                raise ValidationError("body.mu","underflow","mass conversion loses nonzero magnitude")
             if mass is not None and not np.isclose(number(mass, "body.mass", 0), derived,
                                                    rtol=1e-12, atol=0):
                 raise ValidationError("body.mass", "mu", "mass inconsistent with mu")
@@ -278,8 +299,13 @@ class Project:
                 raise ValidationError("frame","ephemeris","geometric ICRS origin required")
             if mode=="observation" and (frame.axes!="GCRS" or frame.origin!="observer" or frame.position_type!="apparent"):
                 raise ValidationError("frame","observation","observer-dependent GCRS required")
-            if mode=="observation" and not isinstance(raw.get("observer"),dict):
-                raise ValidationError("observer","required","site required")
+            from .astronomy import TARGETS,Observer
+            if not set(targets)<=set(TARGETS):
+                raise ValidationError("targets","unsupported","unknown builtin target")
+            if mode=="observation":
+                Observer.parse(raw.get("observer"))
+                if {"earth","earth-moon-barycenter"}&set(targets):
+                    raise ValidationError("targets","observer","Earth/EMB excluded from local sky")
         else:
             raise ValidationError("mode","unsupported","unknown project mode")
         payload = canonical(raw)

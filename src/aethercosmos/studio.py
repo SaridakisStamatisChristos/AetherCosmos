@@ -128,7 +128,7 @@ class Viewport(QWidget):
             p.setPen(ink)
             p.drawText(12,21,"Apparent local sky · azimuth east of north · zero refraction")
             site=run.project.data["observer"]
-            p.drawText(12,39,f"Site {site['lat_deg']:.3f}°, {site['lon_deg']:.3f}° · {site['height_m']:.0f} m")
+            p.drawText(12,39,f"Site {site['lat_deg']:.3f}°, {site['lon_deg']:.3f}° · {site.get('height_m',0):.0f} m")
         else:
             if self.geometry is None or self.geometry.run is not run or self.geometry.reference!=self.reference:
                 self.geometry=prepare_scene(run,self.reference)
