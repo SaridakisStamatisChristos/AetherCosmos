@@ -12,12 +12,12 @@ from PySide6.QtGui import QAction,QColor,QPainter,QPen,QFont,QTextCursor
 from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QDockWidget,QTreeWidget,
     QTreeWidgetItem,QPlainTextEdit,QVBoxLayout,QHBoxLayout,QLabel,QPushButton,QSlider,
     QSpinBox,QDoubleSpinBox,QComboBox,QFileDialog,QMessageBox,QCheckBox,QFormLayout,
-    QLineEdit,QTabWidget)
+    QLineEdit,QTabWidget,QInputDialog)
 import pyqtgraph as pg
 
 from .bundle import save_bundle
 from .elements import orbital_elements
-from .experiments import build_experiment,experiment_info,list_experiments
+from .experiments import build_experiment,experiment_info,list_experiments,sweep
 from .models import strict_loads,validate_project
 from .result import CancelToken
 from .scene import Camera,PALETTE,scene_at,sky_rows,sky_point
@@ -199,6 +199,8 @@ class Studio(QMainWindow):
         self.pending=None
         self.token=None
         self.worker_revision=None
+        self.job_kind='simulation'
+        self.sweep_rows=[]
         self.progress_lock=threading.Lock()
         self.progress_value=0.
         self.closing=False
@@ -311,7 +313,7 @@ class Studio(QMainWindow):
         self.plot.setLabel("bottom","Elapsed time",units="s")
         self.plot.showGrid(x=True,y=True,alpha=.2)
         self.plot_kind=QComboBox()
-        self.plot_kind.addItems(["Speed","Distance","Energy error","COM residual","Orbital eccentricity","Altitude","Declination","Comparison error"])
+        self.plot_kind.addItems(["Speed","Distance","Position X","Energy","Energy error","Angular momentum","COM residual","Orbital eccentricity","Apoapsis","Altitude","Azimuth","Right ascension","Declination","Comparison error","Sweep error"])
         self.plot_kind.currentTextChanged.connect(self.refresh_plot)
         plot_panel=QWidget()
         pl=QVBoxLayout(plot_panel)
@@ -342,7 +344,10 @@ class Studio(QMainWindow):
         menu=self.menuBar().addMenu("File")
         for title,shortcut,callback in (("New circular project","Ctrl+N",self.new_project),
               ("Open…","Ctrl+O",self.open_project),("Save","Ctrl+S",self.save),
-              ("Save as…","Ctrl+Shift+S",lambda:self.save(True)),("Save run bundle…","",self.save_run)):
+              ("Save as…","Ctrl+Shift+S",lambda:self.save(True)),("Save run bundle…","",self.save_run),("Export figure…","",self.save_figure),
+              ("Export MP4…","",self.save_video),("Open run bundle…","",self.open_run),
+              ("Parameter sweep…","",self.request_sweep),("Save sweep…","",self.save_sweep),
+              ("Reset experiment parameters","",self.reset_experiment)):
             action=QAction(title,self)
             if shortcut:
                 action.setShortcut(shortcut)
@@ -547,6 +552,7 @@ class Studio(QMainWindow):
     def start(self,p,revision):
         self.token=CancelToken()
         self.worker_revision=revision
+        self.job_kind="simulation"
         self.progress_value=0.
         token=self.token
         def progress(value):
@@ -571,13 +577,22 @@ class Studio(QMainWindow):
         f=self.future
         self.future=None
         try:
-            r=f.result()
-            self.history.append(r)
-            self.history=self.history[-20:]
-            if not self.closing and self.worker_revision==self.revision:
-                self.show_run(r)
-            else:
-                self.statusBar().showMessage("Historical result retained; stale revision not displayed")
+            result=f.result()
+            if self.job_kind=="simulation":
+                self.history.append(result)
+                self.history=self.history[-20:]
+                if not self.closing and self.worker_revision==self.revision:
+                    self.show_run(result)
+                else:
+                    self.statusBar().showMessage("Historical result retained; stale revision not displayed")
+            elif self.job_kind=="video":
+                self.statusBar().showMessage(f"Video saved: {result['frames']} verified frames")
+            elif self.worker_revision==self.revision:
+                self.sweep_rows=result
+                self.plot_kind.setCurrentText("Sweep error")
+                self.refresh_plot()
+                self.inspector.setPlainText(json.dumps(result,indent=2))
+                self.statusBar().showMessage(f"Sweep completed: {len(result)} rows")
         except Exception as exc:
             self.statusBar().showMessage(f"Run failed: {exc}")
             self.inspector.setPlainText(str(exc))
@@ -603,7 +618,7 @@ class Studio(QMainWindow):
         self.reference.blockSignals(True)
         self.reference.clear()
         self.reference.addItem("inertial")
-        if r.project.data["mode"]=="dynamics":
+        if r.project.data["mode"]=="dynamics" and any(b.mass_kg>0 for b in r.project.bodies):
             self.reference.addItem("barycenter")
         self.reference.addItems(r.body_ids)
         self.reference.blockSignals(False)
@@ -657,9 +672,15 @@ class Studio(QMainWindow):
         self.plot.clear()
         self.plot.addItem(self.cursor)
         r=self.active
+        kind=self.plot_kind.currentText()
+        if kind=="Sweep error":
+            self.plot.setLabel("bottom","Sweep row")
+            self.plot.setLabel("left","Scaled energy error")
+            self.plot.plot(np.arange(len(self.sweep_rows)),[x.get("max_energy_scaled_error",np.nan) for x in self.sweep_rows],symbol="o")
+            return
+        self.plot.setLabel("bottom","Elapsed time",units="s")
         if r is None or not len(r.time_s):
             return
-        kind=self.plot_kind.currentText()
         t=r.time_s
         curves=[]
         units=""
@@ -669,22 +690,35 @@ class Studio(QMainWindow):
         elif kind=="Distance":
             curves=[(id,t,np.linalg.norm(r.position_m[:,j]-r.position_m[:,0],axis=1)) for j,id in enumerate(r.body_ids[1:],1)]
             units="m"
-        elif kind in {"Energy error","COM residual"} and r.project.data["mode"]=="dynamics" and r.diagnostics:
-            key="energy_scaled_error" if kind=="Energy error" else "com_residual_m"
-            curves=[(key,t,[d[key] for d in r.diagnostics])]
-            units="m" if kind=="COM residual" else ""
-        elif kind=="Orbital eccentricity" and r.project.data["mode"]=="dynamics" and len(r.body_ids)>1:
+        elif kind=="Position X":
+            curves=[(id,t,r.position_m[:,j,0]) for j,id in enumerate(r.body_ids)]
+            units="m"
+        elif kind in {"Energy","Energy error","COM residual","Angular momentum"} and r.project.data["mode"]=="dynamics" and r.diagnostics:
+            key={"Energy":"energy_J","Energy error":"energy_scaled_error","COM residual":"com_residual_m"}.get(kind)
+            if key is not None:
+                curves=[(key,t,[d[key] for d in r.diagnostics])]
+                units={"Energy":"J","COM residual":"m"}.get(kind,"")
+            else:
+                curves=[("norm",t,[math.sqrt(sum(d[f"angular_momentum_{k}"]**2 for k in "xyz")) for d in r.diagnostics])]
+                units="kg m²/s"
+        elif kind in {"Orbital eccentricity","Apoapsis"} and r.project.data["mode"]=="dynamics" and len(r.body_ids)>1:
             for j,id in enumerate(r.body_ids[1:],1):
                 mu=r.project.gravity*(r.project.bodies[0].mass_kg+r.project.bodies[j].mass_kg)
                 if mu>0:
-                    vals=[orbital_elements(a[j]-a[0],b[j]-b[0],mu)["eccentricity"]
+                    key="eccentricity" if kind=="Orbital eccentricity" else "Q_m"
+                    vals=[orbital_elements(a[j]-a[0],b[j]-b[0],mu)[key]
                           for a,b in zip(r.position_m,r.velocity_m_s)]
+                    vals=[np.nan if x is None else x for x in vals]
+                    units="m" if kind=="Apoapsis" else ""
                     curves.append((id,t,vals))
-        elif kind in {"Altitude","Declination"} and r.project.data["mode"]=="observation":
-            key="altitude_rad" if kind=="Altitude" else "dec_rad"
+        elif kind in {"Altitude","Declination","Azimuth","Right ascension"} and r.project.data["mode"]=="observation":
+            key={"Altitude":"altitude_rad","Declination":"dec_rad","Azimuth":"azimuth_rad","Right ascension":"ra_rad"}[kind]
             for id in r.body_ids:
                 rows=[x for x in r.diagnostics if x["body_id"]==id]
-                curves.append((id,[x["time_s"] for x in rows],[math.degrees(x[key]) for x in rows]))
+                values=np.array([np.nan if x[key] is None else math.degrees(x[key]) for x in rows])
+                if kind in {"Azimuth","Right ascension"}:
+                    values[1:][np.abs(np.diff(values))>180]=np.nan
+                curves.append((id,[x["time_s"] for x in rows],values))
             units="deg"
         elif kind=="Comparison error" and self.previous is not None and self.previous.body_ids==r.body_ids and np.array_equal(self.previous.time_s,t) and self.previous.project.frame==r.project.frame:
             if self.previous.project.data["mode"]==r.project.data["mode"]=="dynamics":
@@ -752,6 +786,85 @@ class Studio(QMainWindow):
                 save_bundle(self.active,filename)
             except (OSError,ValueError) as exc:
                 QMessageBox.warning(self,"Export failed",str(exc))
+
+    def reset_experiment(self):
+        try:
+            id=self.current_project().data["provenance"]["experiment"]
+            if self.confirm_discard():
+                self.path=None
+                self.set_project(build_experiment(id))
+        except (ValueError,KeyError) as exc:
+            self.statusBar().showMessage(str(exc))
+
+    def open_run(self):
+        from .bundle import load_bundle
+        directory=QFileDialog.getExistingDirectory(self,"Open verified run")
+        if directory and self.confirm_discard():
+            try:
+                r=load_bundle(directory)
+                self.path=None
+                self.set_project(r.project)
+                self.show_run(r)
+            except (ValueError,OSError) as exc:
+                QMessageBox.warning(self,"Invalid run",str(exc))
+
+    def save_figure(self):
+        if self.active is None or not len(self.active.time_s):
+            return
+        from .render import export_figure
+        filename,_=QFileDialog.getSaveFileName(self,"Export figure","figure.svg","SVG (*.svg);;PNG (*.png)")
+        if filename:
+            try:
+                export_figure(self.active,filename,index=self.slider.value(),camera=self.viewport.camera,
+                              reference=self.viewport.reference,theme="light" if self.viewport.light else "dark")
+            except (OSError,ValueError,RuntimeError) as exc:
+                QMessageBox.warning(self,"Export failed",str(exc))
+
+    def save_video(self):
+        if self.active is None or not len(self.active.time_s) or self.future is not None:
+            return
+        from .render import render_video,VideoConfig
+        filename,_=QFileDialog.getSaveFileName(self,"Export MP4","orbit.mp4","MP4 (*.mp4)")
+        if filename:
+            self.job_kind="video"
+            self.token=CancelToken()
+            self.worker_revision=self.revision
+            self.progress_value=0.
+            def progress(value):
+                with self.progress_lock:
+                    self.progress_value=value
+            self.future=self.executor.submit(render_video,self.active,filename,
+                VideoConfig(reference=self.viewport.reference),cancel_token=self.token,on_progress=progress)
+
+    def request_sweep(self):
+        if self.future is not None:
+            return
+        try:
+            id=self.current_project().data["provenance"]["experiment"]
+            text,ok=QInputDialog.getText(self,"Parameter sweep","JSON object of parameter arrays")
+            if ok:
+                grid=strict_loads(text)
+                self.job_kind="sweep"
+                self.token=CancelToken()
+                self.worker_revision=self.revision
+                self.progress_value=0.
+                self.future=self.executor.submit(sweep,id,grid,cancel_token=self.token)
+        except (ValueError,KeyError) as exc:
+            QMessageBox.warning(self,"Sweep failed",str(exc))
+
+    def save_sweep(self):
+        if not self.sweep_rows:
+            return
+        from .interchange import grid_envelope
+        from .models import canonical
+        from .storage import atomic_write
+        filename,_=QFileDialog.getSaveFileName(self,"Save sweep","sweep.json","JSON (*.json)")
+        if filename:
+            try:
+                id=self.current_project().data["provenance"]["experiment"]
+                atomic_write(filename,canonical(grid_envelope(self.sweep_rows,id,0))+b"\n")
+            except (ValueError,OSError,KeyError) as exc:
+                QMessageBox.warning(self,"Sweep export failed",str(exc))
 
     def closeEvent(self,event):
         if not self.closing and not self.confirm_discard():
