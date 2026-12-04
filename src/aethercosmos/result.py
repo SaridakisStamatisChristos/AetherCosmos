@@ -1,0 +1,97 @@
+from dataclasses import dataclass
+from datetime import datetime, timezone
+import hashlib
+import threading
+import uuid
+
+import numpy as np
+
+from .errors import ValidationError
+from .models import Project, canonical
+
+
+class CancelToken:
+    def __init__(self):
+        self._event = threading.Event()
+
+    def cancel(self):
+        self._event.set()
+
+    @property
+    def cancelled(self):
+        return self._event.is_set()
+
+
+def readonly(x, shape=None):
+    a = np.asarray(x, dtype="<f8")
+    if shape is not None and a.shape != shape:
+        raise ValidationError("result", "shape", f"expected {shape}, got {a.shape}")
+    if not np.all(np.isfinite(a)):
+        raise ValidationError("result", "finite", "nonfinite array")
+    # Back by immutable bytes; setflags(write=True) cannot defeat this.
+    return np.frombuffer(a.tobytes(order="C"), dtype="<f8").reshape(a.shape)
+
+
+@dataclass(frozen=True)
+class RunResult:
+    project: Project
+    body_ids: tuple[str, ...]
+    time_s: np.ndarray
+    position_m: np.ndarray
+    velocity_m_s: np.ndarray | None
+    status: str
+    run_id: str
+    _metadata: bytes
+    _events: bytes
+    _diagnostics: bytes
+    _warnings: bytes
+    content_hash: str
+
+    @property
+    def metadata(self):
+        import json
+        return json.loads(self._metadata)
+
+    @property
+    def events(self):
+        import json
+        return json.loads(self._events)
+
+    @property
+    def diagnostics(self):
+        import json
+        return json.loads(self._diagnostics)
+
+    @property
+    def warnings(self):
+        import json
+        return json.loads(self._warnings)
+
+    @classmethod
+    def create(cls, project, ids, times, positions, velocities, status, *,
+               metadata=None, events=(), diagnostics=(), warnings=(), run_id=None):
+        if status not in {"completed","event_stopped","cancelled","failed","budget_exceeded"}:
+            raise ValidationError("status","enum","unknown run status")
+        ids=tuple(ids)
+        if not ids or len(set(ids))!=len(ids) or any(not isinstance(i,str) for i in ids):
+            raise ValidationError("body_ids","identity","unique string IDs required")
+        t=readonly(times)
+        if t.ndim!=1 or np.any(np.diff(t)<=0):
+            raise ValidationError("time_s","order","expected strictly increasing vector")
+        p=readonly(positions,(len(t),len(ids),3))
+        v=readonly(velocities,p.shape) if velocities is not None else None
+        if status=="completed":
+            expected=project.solver.duration_s if project.solver else project.data["times_s"][-1]
+            if not len(t) or t[-1]!=expected:
+                raise ValidationError("time_s","extent","completed run must reach requested endpoint")
+        meta=dict(metadata or {})
+        meta["audit_utc"]=meta.get("audit_utc",datetime.now(timezone.utc).isoformat())
+        ev,di,wa=map(canonical,(list(events),list(diagnostics),list(warnings)))
+        h=hashlib.sha256(canonical({"physics_hash":project.physics_hash,"ids":ids,"status":status}))
+        for x in (t,p,v):
+            if x is not None:
+                h.update(x.tobytes())
+        for x in (ev,di,wa):
+            h.update(x)
+        return cls(project,ids,t,p,v,status,run_id or str(uuid.uuid4()),canonical(meta),
+                   ev,di,wa,h.hexdigest())
