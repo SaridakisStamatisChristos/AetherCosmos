@@ -1,0 +1,482 @@
+[
+  {
+    "id": "COS-A1",
+    "title": "Repository baseline, toolchain and requirement ledger",
+    "contract": "**Requires:** none. Inspect actual repo HEAD, branches, open PRs and existing manifests. Preserve functioning code; create isolated implementation branch from selected parent. Establish src-layout package, Python 3.11/3.12 pins, core vs studio/export extras, lock generation per OS, Ruff, pytest and type checking for public boundaries. Record dependency admission and license evidence, model assumptions, hard requirements and owners. Set up scoped CI and final matrix without suppressing existing checks. Create `doctor` skeleton only if it actually reports working capabilities; do not claim readiness until F. **Acceptance:** fresh core installation and import on available reference environment, CLI help succeeds without GUI/network; lock resolves reproducibly; requirement ledger contains all A1–L5; clean checkout instructions execute. **Adversary:** wrong Python, paths with spaces, missing optional module, preexisting changes. Preserve branch and parent hashes in checkpoint.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-A2",
+    "title": "Typed SI units, frames, epochs and validation",
+    "contract": "**Requires:** A1. Implement units, epoch and frame descriptors, finite arrays, stable body IDs, mode-specific validators, resource preflight. Expose conversions among m/km/AU, s/day, rad/deg, m/s/km/s, and explicit mass/μ policy. Reject mixed frame subtraction without compatible descriptors. **Acceptance:** exact AU constant, m↔km↔m round-trip relative error ≤2e-15 for normal scales, rad/degree round trip within 2e-15; reject duplicate IDs, negative mass, NaN, invalid arrays and bad epoch scale; near-zero and large magnitudes handled without silent overflow. Validate at both SDK and JSON entry. **Adversary:** bool accepted as number, hostile sizes, negative zero, non-ASCII names, underflow, origin mismatch. Fixture schema validation and semantic errors must agree.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-A3",
+    "title": "Project schema, storage and revision identity",
+    "contract": "**Requires:** A2. Implement strict JSON I/O, versioned schema and atomic replacement, deterministic canonical project hash, physics vs presentation separation, immutable validated snapshots. Mode-specific fields required and unrelated options rejected. Include sample project and schema docs. **Acceptance:** save/reopen retains all physics fields, key-order permutations same physics hash, changing mass changes hash, camera change does not; corrupted JSON/unknown version cannot replace prior valid file; interrupted staged save preserves original; Windows locked-file error typed. **Adversary:** duplicate keys, `../` and symlink escape, unsupported extension, file truncation, read-only location, oversized metadata. Test natural CLI `validate` on both valid and invalid fixture, verify exit codes and error paths.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-A4",
+    "title": "Scientific math helpers and reproducible fixture infrastructure",
+    "contract": "**Requires:** A2. Implement stable norms, vector cross/dot, rotation matrices, angle wrapping, nondimensional scaling, analytic circular states, seed manager and independent test fixture generators. Production helpers may not be reused to compute oracle values in tests. Define relative and absolute scaled residual utilities and finite assertions. **Acceptance:** orthogonal rotations `||RᵀR-I||∞≤1e-13`, determinant +1 within 1e-13, inverse transform residual ≤1e-12; cross basis right handed; circular angle difference across wrap correct; seeded sample order reproducible; generated analytic samples match separately calculated trigonometric oracle. **Adversary:** collinear vectors, angle near π, zero normalization, extreme scales, degenerate camera basis. Store fixture generation source and version, not generated hashes without bytes.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-A5",
+    "title": "Result lifecycle, SDK and bounded runner",
+    "contract": "**Requires:** A3–A4. Build immutable run metadata, cancel token, budget estimator, progress contract, result writer and CLI inspect. Provide typed errors, run status and per-run provenance. Connect a simple physically valid inertial motion test path for lifecycle testing, then B/C supply gravity. **Acceptance:** finite read-only arrays, expected shapes and time order; deterministic same-input run hash independent of start audit time; cancellation before start returns cancelled; invalid metadata rejected; archive round-trip exact arrays; CLI verifies checksums and statuses. **Adversary:** callback exception, cancelled run overwriting completed one, broken manifest hash, malicious NPZ object array, huge shape, output collision. SDK import without Qt, and explicit `UNAVAILABLE` capability for unimplemented solver choices, not a fake result.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-B1",
+    "title": "Relative state and robust orbital elements",
+    "contract": "**Requires:** A. Implement relative state, energy, angular momentum, eccentricity vector and conic classification, p/a/q/Q/period, singularity-aware orientation, element-to-state inverse. Use atan2 rather than fragile acos ratios. **Acceptance:** 100 deterministic random nondegenerate cases e∈[0.01,0.9], inclination in [0.05,3.09] recover state with scaled norm ≤1e-10; hyperbolic fixtures e=1.5, negative a, physical anomaly; radial/circular/equatorial/retrograde singular cases return reasons, no NaN; near escape classified by declared threshold. **Adversary:** e near 1, nearly zero h, nonphysical p, ν outside hyperbola, swapped origin. Compare circular and eccentric analytic equations independently.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-B2",
+    "title": "Kepler anomaly solvers and analytic conic curves",
+    "contract": "**Requires:** B1. Implement bracketed elliptic/hyperbolic anomaly solvers, Barker reference and analytic conic sampling with finite domain. Analytic elliptic time propagation includes multi-revolution and backward-time support within precision budget. Curve sampling for open orbits must stop before asymptote, user sets radius/time extent. **Acceptance:** sweep e=0,0.5,0.99,0.999999 and M across wrap, residual ≤1e-12 scaled; hyperbolic residual ≤1e-11 for e=1.0001–3 and |M|≤100; exact circular phase within 1e-12, analytic ellipse closes at period within 1e-10; Barker samples satisfy time equation. **Adversary:** near-zero derivative, huge revolution count losing phase resolution, malformed anomalies, overflow sinh. Reject unresolvable time rather than returning incorrect phase.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-B3",
+    "title": "Adaptive two-body propagation",
+    "contract": "**Requires:** B1–B2, A5. Implement DOP853 adapter, SI scaling, separate tolerances, requested outputs, bounded steps, cancellation and status. Treat numerical trajectory as authoritative; analytic curve overlay separate. **Acceptance:** dimensionless circular case after one period position and velocity error ≤1e-8; e=0.6 one period ≤1e-7; independent hyperbolic and parabolic finite-time state error ≤1e-7 against analytic anomaly/Barker solutions; tighter tolerance improves aggregate error on smooth test sequence; output times exactly requested, no hidden resampling. **Adversary:** singular radial infall, evaluation limit, invalid tolerance, reversed times not advertised by simulator, tiny step no progress. Report error status rather than truncating completed output.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-B4",
+    "title": "Fixed-step velocity Verlet and orbit comparison",
+    "contract": "**Requires:** B3. Implement fixed-step symplectic integrator for position-only central force and generic paired force interface. Require integer time grid; compute comparison to analytic orbit and adaptive solver using identical outputs. **Acceptance:** circular h=T/1024, 20 periods scaled energy drift ≤2e-5 and angular momentum residual ≤1e-10; convergence over one period with h=T/128, /256, /512 has observed order in [1.8,2.2] from position error ratios; forward then backward step sequence returns initial state within 1e-10 for 100 smooth steps in internal test; off-grid duration rejected. **Adversary:** velocity-dependent force passed into Verlet, too-large step warning, shortened final step, integer overflow. Plot error vs step without calling adaptive solver exact truth.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-B5",
+    "title": "Two-body experiments and CLI vertical slice",
+    "contract": "**Requires:** B1–B4. Deliver editable presets circular orbit, eccentric orbit, escape speed, inclination; parameter validation, analytic comparison metrics, command line output and docs. Include swept-area calculation from h/2 and sampled triangle approximation labeled distinct. **Acceptance:** one CLI experiment produces verified run bundle from documented command; circular speed and escape ratio √2 within 1e-12; equal elapsed intervals give equal analytic swept areas; sampled swept-area error decreases as sampling refined; changing radius changes period by r^(3/2) for fixed μ within numerical tolerance. **Adversary:** invalid e, radius inside body, wrong units, no-solution parameter set. Presets must be actual data-driven experiments; no hardcoded result numbers shown as computed.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-C1",
+    "title": "Direct N-body force kernel and test particles",
+    "contract": "**Requires:** B4. Extend force evaluation to stable massive pair order and massless test particles; vector block optimization optional only with scalar reference. Enforce singularity guard and scratch bounds. **Acceptance:** independent scalar oracle for random 2–32 body sets agrees scaled acceleration ≤2e-13; two massive pair force sum scaled ≤1e-14; adding any massless particle does not alter massive trajectories on deterministic baseline; permutation of input IDs yields identical canonical result on same platform; isolated massless particle rejected when no source unless inertial fixture. **Adversary:** duplicate/coincident bodies, tiny separations, many zero masses, overflow, oversized pair allocation. Document complexity and avoid silent softening.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-C2",
+    "title": "Barycenter, multi-body solvers and conservation",
+    "contract": "**Requires:** C1, B3–B4. Integrate all bodies in a single state with shared time step, track COM, energy, momentum and angular momentum in inertial frame. Support translating frame view without changing state. **Acceptance:** unequal-mass circular binary 10 periods at h=T/1024 scaled energy error ≤2e-5, COM residual ≤1e-10, angular momentum ≤1e-10; adaptive one-period state scaled error ≤1e-8 against barycentric analytic state; boosted translated fixture relative positions within 1e-9 under moderate scales; independent scalar diagnostic oracle ≤1e-12. **Adversary:** COM of only zero mass, zero total energy normalization, huge offset, sorted IDs change labels, accumulated roundoff. Display conservation only for applicable closed model.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-C3",
+    "title": "Close approach, terminal contact and failure semantics",
+    "contract": "**Requires:** C2. Implement initial overlap rejection, adaptive root bracketing for supported transverse events, fixed-step unresolved-contact status, ordered event records and safe partial outputs. Add terminal separation guard for zero-radius bodies. **Acceptance:** two-body radial approach with known independent high-accuracy root or ballistic contact fixture matches root time within 1e-7 scaled and separation residual within 1e-7 length; no state after terminal contact; simultaneous fixture sorted deterministically; fixed-step high-speed crossing flagged even if endpoints separated; adaptive ambiguity marked explicitly. **Adversary:** initial touching and separating vs approaching, grazing, multiple crossings in step, zero radius collision, cancellation at event. No post-collision energy conservation claim or fake merger.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-C4",
+    "title": "Planetary, binary and restricted-particle experiments",
+    "contract": "**Requires:** C2–C3. Implement synthetic solar-like system with 1–8 illustrative planets, unequal binary, and massless test-particle experiment; specify initial state derivation and approximate nature. Include barycenter and relative orbit trails, period ratios and close approach summary. **Acceptance:** all presets editable and run headless; synthetic two-planet initial radial ordering preserved over specified short fixture horizon within predeclared expected bounds; binary COM visibly fixed in COM view and metrics agree; test-particle influence exactly absent in same canonical massive run; equilateral three-body finite-time fixture position error ≤1e-6 for one period adaptive. **Adversary:** mistaken central body fixed while applying recoil, inconsistent G/mass, planetary visual radii exaggerated without notice. Do not market synthetic positions as today's real system.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-C5",
+    "title": "Parameter sweeps and convergence workbench",
+    "contract": "**Requires:** C4. Implement deterministic sweep runner over mass, eccentricity, step size and solver tolerance, cartesian product bounded by run/sample budget, serial default, per-run metrics/status and cancellation. Export table with input hash and labels. **Acceptance:** 3×4 sweep yields exactly 12 rows, stable order and no dropped failure; radius sweep period slope 1.5±0.01; step refinement shows second order on smooth fixture; failed input row carries diagnostic not fake zero; repeated same seed/config same numeric arrays on same environment. **Adversary:** duplicate values, huge Cartesian product, cancellation mid-sweep, mixed units, heterogeneous result extent. No claims of universal orbital stability from finite-time sweep.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-D1",
+    "title": "Offline astronomical clocks and reference frames",
+    "contract": "**Requires:** A, C. Implement Astropy time adapter with UTC/TAI/TT/TDB, two-part JD preservation, IERS disabled auto-download, data coverage status. Frame compatibility check; transformations for ICRS-aligned geometric states and observer frames with explicit origin. **Acceptance:** UTC→TAI→UTC round-trip within 1 μs for covered normal epochs; 2016-12-31 leap-second fixture yields two SI seconds from 23:59:59 to 2017-01-01 00:00:00; frame rotation/inverse fixtures within 1e-10 scaled for pure rotations; offline network denial test succeeds; unsupported UT1 epoch reports warning/error. **Adversary:** UTC leap second invalid in normal datetime, malformed time scale, epoch outside table, frame/center mix. No fabricated Earth orientation extrapolation.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-D2",
+    "title": "Builtin solar-system ephemerides",
+    "contract": "**Requires:** D1. Wrap Astropy builtin barycentric position/velocity APIs for documented supported names, explicit epoch list and center (solar-system barycenter, Sun, Earth where meaningful). Convert AU/km and speed consistently; capture provider and data version. **Acceptance:** target-center identity returns zero geometric state; pair antisymmetry and triangle closure ≤1e-12 scaled for same epochs/source; compare pinned JPL Horizons reference for a few supported planets with independently preset loose tolerance e.g. ≤0.01 AU at 2025-01-01 for Mars and Jupiter geometric barycentric vectors, matching frame and center (actual observed error reported, never invented); no network. **Adversary:** `get_sun` apparent coordinates subtracted from barycentric vector, unsupported name, stale data, wrong TDB/UTC label. If external fixture unavailable, mark comparison UNVERIFIED and obtain during implementation.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-D3",
+    "title": "Observer site, equatorial and local sky coordinates",
+    "contract": "**Requires:** D2. Implement site validation and local observation pipeline with documented Astropy transforms and default zero pressure. Distinguish geometric Cartesian states from observer-dependent positions; RA/Dec from explicitly identified equatorial frame, AltAz east-of-north. **Acceptance:** synthetic direction at celestial equator transits an equatorial site near zenith under matching rotation assumptions; independent spherical formula using hour angle agrees ≤1e-10 rad away from poles for pure geometric transform; real Sun/Moon comparison with independently sourced aligned fixture ≤1° for documented builtin regime; all azimuths wrapped, altitude bounded. **Adversary:** longitude sign, pole/zenith undefined azimuth, below horizon, incompatible epoch/site, refraction absent. Offline IERS warning exposed in SDK, CLI and GUI.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-D4",
+    "title": "Local table import and ephemeris-to-model initialization",
+    "contract": "**Requires:** D2, C4. Define CSV+sidecar parser, strictly increasing explicit times, SI conversion, frame/center consistency, checksum and source metadata. Support interpolating within domain with linear method labeled; no extrapolation or inferred velocity unless a derivative estimator explicitly selected (defer estimator). Create dynamics project from same-epoch geometric state with user-confirmed masses and inertial axes. **Acceptance:** known linear synthetic table exact to 1e-12 scaled; irregular samples supported; malformed headers, duplicate times, missing velocity for dynamics import rejected; source immutable, derived project records parent hash; initial state matches imported geometry; new simulation distinctly labeled. **Adversary:** mixed TDB/UTC rows, ambiguous center, malicious path, unit mismatch, unsorted rows, oversized table. Do not claim interpolation improves ephemeris accuracy.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-D5",
+    "title": "Astronomy experiment suite and diagnostics",
+    "contract": "**Requires:** D3–D4. Deliver editable planet positions, Earth–Moon geometric comparison, Sun daily horizon track and planetary apparent sky track presets. Explain epoch, observer, geometry and approximations in preset help. Ensure each runs locally with bundled astronomy data at covered fixture epoch; user can choose other valid times. **Acceptance:** 4 presets produce actual arrays and labeled source/validity metadata; daily track has ordered time, altitudes finite, independent fixture within agreed tolerance; Moon state not confused with Earth's center; result export round-trip retains frame and data source; disconnected network test. **Adversary:** polar day/no sunrise, invalid time interval, invalid location, request unsupported provider; show no event rather than forced event. Total initial presets at least 12 across B/C/D plus one explicit convergence preset.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-E1",
+    "title": "Native desktop shell and project editor",
+    "contract": "**Requires:** A–D. Build Qt main window, project tree, inspector, experiment library, dock layout, keyboard actions, validation and undo/redo of edits. Open/new/save use actual schema and immutable revision snapshots; no sample-only UI. Mode-specific fields show/hide appropriately. **Acceptance:** headless Qt test opens project, edits mass, undoes, saves, reopens and compares physics hash; invalid input prevents run; 1280×720 and 150% scaling screenshot review with no clipped primary controls; keyboard navigation and focus labels available. **Adversary:** cancel unsaved confirmation, nonexistent file, invalid text, repeated save, non-ASCII path. No network or GL device needed.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-E2",
+    "title": "CPU 3D orbital viewport and reference-frame controls",
+    "contract": "**Requires:** E1, C. Implement pure camera projection, depth sorting, zoom/pan/rotate, fit view, selectable bodies, paths, reference origin, axes, physical vs marker radii, velocity and acceleration arrows with units. Integrate with scene data snapshots. **Acceptance:** analytic orthographic fixtures project three basis axes correctly; 90° camera turn projects expected coordinates within one pixel; fit all visible bodies with margin; perspective near-plane clipping produces finite coordinates; CPU viewport displays correct inclined orbit and unequal binary. **Adversary:** coincident projected bodies, near-plane crossing, extreme zoom, empty scene, large astronomical offset, NaN camera. Visual review uses real scientific trajectories and no fake starfield indicating data.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-E3",
+    "title": "Timeline, job lifecycle and linked inspection",
+    "contract": "**Requires:** E2, A5. Implement background compute, progress, cancellation, stale job rejection, timeline and time cursor, playback speed, pause, scrubbing, event markers and run history. The cursor drives scene, numerical inspector and plots using actual data or labeled interpolation. **Acceptance:** edit during slow run then start another; old job cannot overwrite newer result; cancellation acknowledged at bounded safe step and GUI stays responsive; seek first/last and middle matches array samples; 30 fps playback of 16 bodies/2000 trail points target on reference CPU; no duplicate timers or worker leak in 20 open/close cycles. **Adversary:** close while busy, late callback, rapid repeated run, failed solver, zero-duration history. Measure latency independently of simulation computation.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-E4",
+    "title": "Scientific plots, diagnostics and sky views",
+    "contract": "**Requires:** E3, D5. Implement linked orbit, conserved quantity, element, error, sweep and horizon plots; meaningful undefined values shown as gaps with explanation, not zero. Sky chart labeled angular axes and observing site, source, validity and time. **Acceptance:** plotted energy trace equals exported diagnostics for selected sample indices; null apoapsis for hyperbola; angle wrap correctly broken/unwrapped as user chooses; sky azimuth east-of-north fixture places markers correctly; exported plot title and units match actual data; toggling reference body cannot change underlying history. **Adversary:** near-zero energy, discontinuity, all missing element series, one sample, below-horizon visibility. Assess light/dark contrast, axis crowding and labels using real screenshots.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-E5",
+    "title": "Integrated experiment gallery and scientific teaching flow",
+    "contract": "**Requires:** E4. Polish at least twelve editable presets with experiment question, parameters, model limits, expected relationship and actual measured result; include circular/eccentric/escape/inclination, binary/test particle/planetary, step convergence, ephemeris comparison, Sun horizon, Moon geometry and planet sky. Provide guided two-run comparison and reset. **Acceptance:** automated gallery smoke opens and runs each preset via production SDK; user can modify a parameter and rerun without leaving studio; independently review four workflows (orbit, binary, convergence, sky), save/export each; no dead controls or unimplemented menu actions. **Adversary:** user invalidates expected relationship via override, stale result after reset, partial run marked complete. Reference screenshots and tutorial reflect actual build, not aspirational mockups.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-F1",
+    "title": "Scientific data export and round-trip import",
+    "contract": "**Requires:** A5, E. Complete CSV, NPZ, JSON sidecars and validated bundle import/export, shape and checksum checks, failure handling and metadata. Support source-frame and time metadata across all modes, consistent column order and numerical precision. **Acceptance:** round-trip all three modes without array loss beyond CSV float round-trip tolerance; sample count, body IDs, units, epoch and provenance equal; manifest tampering rejected; cancelled write leaves prior artifact unchanged; no rendering decimation in scientific outputs. **Adversary:** invalid ZIP sizes, object dtype, stale sidecar, duplicate IDs, truncated CSV, permission denied, partial result mislabeled. Export independently parsed by stdlib CSV and NumPy.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-F2",
+    "title": "SVG/PNG publication and MP4 production",
+    "contract": "**Requires:** E4, F1. Build CPU scene and scientific plot export, shared timeline rendering, annotated video frames and subprocess encoding with FFmpeg. Include reproducible theme, figure sizes and no dependency on interactive display. **Acceptance:** SVG parses and contains vector paths/text for figure axes and curves; PNG decodes with requested size and nonblank pixels; 12-second 1080p 30 fps demo has 360 decoded frames, correct timestamps within one frame and duration, actual orbit positions visible; first/middle/last frames checked against source trajectory. **Adversary:** missing encoder, odd dimensions, nonzero FFmpeg exit, cancelled export, paths with spaces, overly long video. No zero-byte file or success without validation; run on Windows and Ubuntu.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-F3",
+    "title": "Aether exchange contracts and portable scientific reporting",
+    "contract": "**Requires:** F1–F2. Implement trajectory exchange envelope, AetherGrid sweep table, AetherMathStudio parameter/function descriptors, AetherScholar reproducibility manifest and AetherPhysics initial-state adapter. Add canonical sample bundles and independent reader fixtures; no sibling repo dependency. **Acceptance:** round trip `aether.trajectory.v1` fixture preserving SI values, epoch, frame, interpolation/status; reject incompatible frame and unknown major version; grid rows reflect all sweep outcomes; report includes input and result checksums, solver and tolerance. Live counterpart integration status separately tracked, not inferred from fixtures. **Adversary:** same field name different unit, unknown schema, stale hash, mismatched body IDs, unsupported event side semantics. No external repository changes without authorization.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-F4",
+    "title": "Installation, offline qualification, performance and documentation",
+    "contract": "**Requires:** F3. Implement natural PowerShell and Bash commands, pinned wheels, doctor, offline wheelhouse, desktop and headless launch, README/tutorial, numerical limitations, dependency notices and benchmark runner. **Acceptance:** clean Windows and Ubuntu environments install, open studio, run preset, export MP4 and run CLI with network blocked after install; record hardware/OS/versions, wall time and memory; doctor distinguishes installed from qualified; all documented commands tested from root including Unicode/space path. **Adversary:** FFmpeg missing, incomplete wheelhouse, no display, IERS expired, conflicting Python, permissions. Record performance misses as misses, not exclusions.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-F5",
+    "title": "Initial release integration and independent assurance",
+    "contract": "**Requires:** F4 and all A1–F4. Freeze candidate, run complete CI and independent scientific checks, audit requirement mapping, adversarial fixtures, license/data provenance and build reproducibility; archive actual logs and release report. **Acceptance:** 30/30 A–F groups verified with evidence on final candidate; both OS matrices green, required desktop and MP4 lanes executed, no critical open defect; run fixture reproductions from fresh install; observed numerical results and performance targets disclosed; all G–L remain explicitly future. **Adversary:** intentionally broken unit conversion, mislabeled source, skipped tests, stale CI SHA, false status, benchmark workload drift. Prepare branch/PR and checkpoint; do not merge without user authority. Any failing gate blocks v1.0 readiness even if implementation appears complete.",
+    "status": "UNVERIFIED",
+    "scope": "initial",
+    "evidence": []
+  },
+  {
+    "id": "COS-G1",
+    "title": "Universal-variable Kepler propagation",
+    "contract": "**Requires:** F5. Implement a safeguarded universal-variable solver for elliptic, hyperbolic, parabolic and near-parabolic Cartesian states with Stumpff functions evaluated by series around zero and stable trigonometric/hyperbolic forms elsewhere. Solve universal Kepler equation using bracketed residual, derive Lagrange f,g and derivatives, verify `f*gdot-fdot*g=1`. **Acceptance:** nondegenerate cases e=0,0.6,0.999999,1,1.000001,1.5 compare with analytic anomaly and independent DOP853 within scaled 1e-8 over finite validated horizon; time reversal and semigroup within 1e-9 in smooth fixtures; Wronskian within 1e-10. **Adversary:** near-zero argument cancellation, large negative z overflow, radial collision, extreme time span, root ambiguity. Reject outside certified numerical range instead of silently switching models.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-G2",
+    "title": "Local JPL SPK and ephemeris data-pack manager",
+    "contract": "**Requires:** G1, D4. Implement explicit user import of local kernels with manifest, target IDs, center chains, data coverage, digest, license and precedence. Reuse Astropy/jplephem where sufficient; avoid unnecessary downloads. Separate geometric and apparent queries. **Acceptance:** pinned licensed fixture SPK target state matches independent published Horizons vectors with matching epoch/frame/center within predeclared 1 km position and 1 mm/s velocity tolerance for same ephemeris version where applicable; segment boundary tests, same-target zero, no extrapolation; corrupt/incomplete file rejected. **Adversary:** missing center segment, overlapping kernels, wrong ephemeris version, coverage boundary, giant file, cache contamination. Explicit report when tolerance cannot be justified for different sources. Network disabled by default.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-G3",
+    "title": "SPICE frame and time interoperability",
+    "contract": "**Requires:** G2. Optional SpiceyPy adapter in isolated process to avoid global kernel-pool cross-project contamination. Support local LSK/SPK/PCK/FK as required by supported transformations, record load order and exact hashes, unload on close. Distinguish frame rotation from full state transform including derivative. **Acceptance:** compare selected local fixture `spkezr` states and `sxform` matrices with independent fixed reference; inverse state transform error ≤1e-10 scaled; frame identity exact, origin translation accounted; two projects conflicting kernels isolated. **Adversary:** missing LSK, wrong time scale, unsupported frame, duplicate kernel priority, invalid coverage, worker crash. Core starts and works without SPICE; no implicit downloading or claims of arbitrary kernel support.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-G4",
+    "title": "General perturbation satellite model visualization",
+    "contract": "**Requires:** D3, G2. Reuse python-sgp4 for historical/civilian educational satellite examples from locally provided TLE or supported OMM, validated checksum and epoch. Preserve TEME outputs in km/km/s until explicit conversion; use WGS-72 default per reference and record gravity option. No reinterpretation as osculating elements or guaranteed future location. **Acceptance:** official published SGP4 reference test vectors reproduced within 1e-3 km and 1e-6 km/s for supported fixtures; propagate errors explicitly; frame conversion tested against independent fixture; TLE epoch age displayed. **Adversary:** bad checksum, mismatched catalog IDs, decayed object error, invalid epoch, TEME mistaken for ITRS/ICRS, stale TLE. Offline historical/synthetic examples only; no live tracking or operational prediction guarantees.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-G5",
+    "title": "Astronomical data provenance and cross-provider comparisons",
+    "contract": "**Requires:** G2–G4. Implement provider comparison table with matched target, origin, frame, epoch, time scale, correction and kernel model; separate observed discrepancy from estimated accuracy. Add offline data pack index and validity UI, explicit manual refresh/import instructions. **Acceptance:** fixture comparing two providers reports actual vector residuals; mismatched aberration/frame/model rejected or marked non-comparable; same data hash recognized as shared evidence, not independent; report data age/coverage; remove local pack without corrupting existing run. **Adversary:** cached file swapped, source name alias, same library called twice as oracle, missing license, out-of-range epoch. No false claim of independence for providers using same underlying ephemeris.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-H1",
+    "title": "Long-horizon symplectic dynamics and integrator qualification",
+    "contract": "**Requires:** G1, C2. Add mature high-order or splitting integrator through admitted library (e.g. externally installed REBOUND comparison; only integrate if license compatible) or independently implemented documented composition for smooth position-only conservative gravity. Preserve fixed step and synchronized outputs; validate negative substeps if used. **Acceptance:** smooth circular/elliptic 100-period fixture shows bounded energy envelope and declared order in refinement; compare to independent adaptive trajectory over short horizon and trusted external baseline; report long-run phase drift and cost; no close encounter misuse. **Adversary:** hierarchy breakdown, eccentric periapsis unresolved, output time shortened step, invalid force, restart discontinuity. Never claim exact invariant conservation or global validity from this test.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-H2",
+    "title": "Restricted three-body problem and rotating frames",
+    "contract": "**Requires:** H1. Implement normalized circular restricted three-body equations in rotating barycentric axes, Coriolis and centrifugal terms, mass ratio μ∈(0,0.5], Jacobi constant `C=2Ω-v²`, Ω includes gravitational and centrifugal terms. Solve collinear equilibrium roots in disjoint intervals; L4/L5 analytic. **Acceptance:** μ=0.01 equilibrium residual ≤1e-10, triangular points `(0.5-μ,±sqrt(3)/2)` correct; Jacobi scaled variation ≤1e-8 for predeclared smooth DOP853 fixture; rotating/inertial state transforms include frame velocity, inverse ≤1e-10. **Adversary:** μ→0, collision singularity, wrong Coriolis sign, rotating frame mislabeled inertial. Zero-velocity contour masks forbidden region from actual C, not arbitrary colors.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-H3",
+    "title": "Resonance, stability and chaos experiments",
+    "contract": "**Requires:** H2. Implement finite-time sensitivity from nearby trajectories with declared perturbation and renormalization interval, Poincaré sections via oriented event crossing, orbital frequency ratio diagnostics and resonance angles with explicit definitions. **Acceptance:** harmonic reference Lyapunov estimate approaches zero within 0.02/Tunit over prescribed horizon; independent simple exponential variational fixture returns known exponent within 1%; CR3BP section crossing residual ≤1e-8; angle wrap does not induce false libration. **Adversary:** shadowing assumption, grazing section, too-short sample horizon, perturbation below precision, chaotic trajectories diverge despite correct integrator. Report finite-time estimator and sensitivity, never certify global chaos/stability from one trace.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-H4",
+    "title": "Extended bodies, mergers and softened toy dynamics",
+    "contract": "**Requires:** C3, H1. Add explicitly selected perfectly inelastic merge model conserving mass and linear momentum, position at COM, radius rule (volume additive for chosen density interpretation), internal angular momentum ledger and energy change. Separately implement Plummer softening `a∝r/(r²+ε²)^(3/2)` with matching potential. No real fragmentation/tidal physics. **Acceptance:** equal and unequal mass collision fixtures preserve mass and P scaled ≤1e-12; angular momentum accounted by orbital+spin ledger; mechanical energy change reported, not automatically asserted negative for all gravity configurations; softened force equals independent potential finite-difference gradient within 1e-6; ε→0 convergence away from overlap. **Adversary:** simultaneous merger ordering, zero total mass, unresolved contact, incompatible integrator, negative softening. Preserve v1 stop-at-contact default.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-H5",
+    "title": "Ensembles and small stellar-system experiments",
+    "contract": "**Requires:** H3–H4. Define seeded spherical distribution and velocity sampling, optional equilibrium-inspired toy presets, virial ratio `2K/|U|`, center drift, radial density and escape proxy. Use direct small-N baseline; no claim of actual galaxy modeling. **Acceptance:** identical seeds give identical initial arrays on same versions; sampled isotropic directions have mean near zero under prespecified statistical bound; diagnostic mass histogram integrates to total mass; virial ratio matches independent scalar calculation; convergence with solver step for short smooth fixture. **Adversary:** distribution not equilibrium, random seed reused across ensemble lanes, overinterpreted escape, extreme close encounter. Label synthetic system and finite-sample uncertainty; publish failures and unresolved events.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-I1",
+    "title": "Perturbation force registry and J2 oblateness",
+    "contract": "**Requires:** H1, G3. Add explicit noncentral acceleration model with tagged parameters, inertial body-axis transform, standard axisymmetric J2 perturbation `aJ2=1.5 J2 μ R²/r⁵ [x(5z²/r²−1), y(5z²/r²−1), z(5z²/r²−3)]` in equator-aligned axes. Define associated potential, applicability and invariant expectations; no automatic addition to unrelated bodies. **Acceptance:** J2=0 reproduces point-mass baseline; independent finite-difference potential gradient scaled residual ≤1e-6; equatorial symmetry and rotation fixtures; averaged nodal rate agrees with first-order secular formula within 5% in weak J2 near-circular test. **Adversary:** body-axis misalignment, missing reference radius, wrong sign, inside-body use, mixing J2 conventions. Explicit warning for limits of secular comparison.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-I2",
+    "title": "Nonconservative drag and radiation-pressure toy models",
+    "contract": "**Requires:** I1. Add simplified exponential atmosphere with bounded altitude validity, rotating-atmosphere relative velocity, drag `-0.5 ρ Cd A/m |vrel| vrel`; optional idealized solar pressure with declared illumination and area/mass. Use adaptive integrator; report energy/work in appropriate frame, no operational atmospheric forecast. **Acceptance:** constant-density no-gravity one-axis analytic decay `v=v0/(1+k v0 t)` matches ≤1e-7; drag work nonpositive in atmosphere rest frame; zero coefficient reproduces baseline; radiation inverse-square fixture ratio correct within 1e-12. **Adversary:** negative density, below model altitude, zero spacecraft mass, shadow discontinuity, mistaken inertial energy monotonicity. Unavailable environment data remains unavailable, not invented.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-I3",
+    "title": "Impulsive maneuvers and idealized transfer experiments",
+    "contract": "**Requires:** G1, I1. Support user-authored educational instantaneous velocity changes at explicit times, inertial or validated local orbital RTN basis, left/right event states, piecewise propagation and delta-v ledger. Provide idealized coplanar circular Hohmann transfer and bi-elliptic comparison in dimensionless examples, not mission plans. **Acceptance:** independent textbook equations for a two-radius circular transfer reproduce transfer time and delta-v within 1e-10 relative, final circular state within 1e-7; event position continuous and velocity jump equals vector; RTN orthonormal right-handed residual ≤1e-12. **Adversary:** radial motion undefined RTN, same-time impulses ordering, off-grid fixed-step event, incompatible target frame, event interpolation. No automatic operational guidance.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-I4",
+    "title": "Geometric eclipses, transits and event intervals",
+    "contract": "**Requires:** G2, I3. Implement finite angular disk geometry for spherical bodies and observer, angular separation via atan2, apparent angular radii asin(R/d) for observer outside sphere; distinguish geometric occultation from photometric modeling. Bracket contact/visibility intervals with configurable sample resolution, root refinement and unresolved grazing flags. **Acceptance:** independent synthetic conjunction fixture yields known ingress/egress within 1e-6 scaled time; disjoint/partial/total/annular cases classified from geometry; time ordering and boundary containment; limiting point source behavior correct. **Adversary:** observer inside body, overlapping intervals, tangency, missed events between samples, apparent vs geometric time mixing. No promise of exhaustive eclipse catalogs or photometric light curves.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-I5",
+    "title": "Light-time, phase and observation diagnostics",
+    "contract": "**Requires:** I4, G5. Implement explicit simple light-time correction in valid fixed/inertial geometric model by solving emission time equation; distinguish from full relativistic apparent-place correction using upstream astronomy API. Compute phase angle from observer/body/light vectors and Lambert-sphere illustrative brightness normalized dimensionlessly. **Acceptance:** stationary source delay equals distance/c within 1e-12 scaled, uniform-motion analytic case ≤1e-9; phase at full/new/quadrature matches analytic values; coordinate origin translation leaves angles unchanged; no double correction when provider already returns apparent positions. **Adversary:** missing emission epoch coverage, convergence failure, observer inside body, invalid reflectance, interpreting normalized brightness as magnitude. Document ignored aberration/relativity unless provider applies them.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-J1",
+    "title": "Observation datasets and residual modeling",
+    "contract": "**Requires:** G5, I5. Define local synthetic/curated civilian observation tables containing time, station, observable type, value, units, covariance and provenance; support range, range-rate and angular direction on declared model. Use tangent-plane or wrapped residual to avoid RA discontinuity, reject inconsistent covariance. **Acceptance:** independently generated synthetic observations produce residual near zero at true state; covariance whitening matches Cholesky reference; angular wrap and zenith cases tested; missing observations explicitly masked with reason. **Adversary:** degrees vs radians, correlated errors ignored, singular covariance, mixed timescales, observation outside valid model. No real operational tracking data required; preserve dataset license and consent where relevant.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-J2",
+    "title": "Batch least-squares orbit inference",
+    "contract": "**Requires:** J1, G1. Reuse SciPy least_squares for bounded initial state estimation from synthetic two-body observations, scale state and residual, define parameter identifiability and covariance approximation only for full rank local linear regime. Report convergence and residuals, not just fitted trajectory. **Acceptance:** prespecified well-conditioned synthetic noisy fixture recovers parameters within expected uncertainty envelope and reduces held-out residual relative to initial guess; noiseless observable case scaled state error ≤1e-6; finite-difference Jacobian checked independently; rank-deficient geometry produces no false tight covariance. **Adversary:** local minima, outlier, near-zero range, overfit, wrong noise units. Separate optimizer termination from scientific validation.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-J3",
+    "title": "Uncertainty propagation and Monte Carlo",
+    "contract": "**Requires:** J2. Implement seeded perturbation of initial state with validated symmetric PSD covariance, sample ensembles and quantile/coverage estimates; optionally linear covariance propagation via finite-difference state transition checked against ensemble. Use independent random streams per sample derived from master seed and ID, not execution order. **Acceptance:** linear constant-velocity fixture covariance agrees with analytic propagation within 1e-10 for linearized path; Monte Carlo mean/covariance falls in preregistered sampling-error bounds for fixed 4096 samples; failed runs retained; reproducible ordering across worker counts. **Adversary:** non-PSD covariance, singular basis, nonlinear multimodality, quantile extrapolation, failed samples dropped. Never portray uncertainty ellipse as guaranteed collision probability.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-J4",
+    "title": "Educational transfer design and numerical optimization",
+    "contract": "**Requires:** I3, J3. Add constrained optimization of normalized idealized two-body transfer parameters using SciPy optimize; explicit objective, constraints, initial guess, solver status, independent final propagation. Optional Lambert solver reuse only after license and domain validation, initially single-revolution nondegenerate synthetic cases. **Acceptance:** simple circular transfer comparison matches known analytic reference within 1% in equivalent constrained fixture; optimization candidate satisfies independent endpoint residual ≤1e-6 scaled and objective recalculation; infeasible geometry reported; baseline retained if solver worse. **Adversary:** multiple branches, near-antipodal geometry, singular impulse, infeasible constraint, fake global optimum. No real target selection or operational mission planning.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-J5",
+    "title": "Reproducible model calibration and uncertainty workbench",
+    "contract": "**Requires:** J1–J4. Add GUI and CLI for synthetic dataset creation, fit/validation split, parameter constraints, residual plots, covariance/ensemble overlay and report. Include prior assumptions, convergence flags, data hashes, objective and loss. **Acceptance:** end-to-end fixed synthetic fixture creates fit artifact and independent held-out score; no test leakage, no automatic cherry-picking; compare noiseless and noisy examples; source and uncertainty metadata round trip. **Adversary:** overfit after split, optimizer failure, invalid fit covariance, altered source file, missing data. Explicitly restrict claims to model and dataset; no inferred real ephemeris accuracy.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-K1",
+    "title": "AetherPhysics and AetherControl state interoperability",
+    "contract": "**Requires:** F3, I3. Extend exchange with event side records, force model labels, RTN and inertial transforms, explicit input/output state ownership. AetherPhysics receives valid SI initial states; AetherControl consumes sampled simulated states for offline educational control exercises only. **Acceptance:** independent fixture round-trip preserves state and event side; frame mismatches rejected; interpolation across impulse rejected; actual sibling integration verified only with accessible pinned revision and logs. **Adversary:** simulation clock vs calendar clock, dropped acceleration/unit, relative vs absolute state, control output silently acting on dynamics. No implicit live coupling, no mandatory cross-repo installation.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-K2",
+    "title": "AetherGrid, AetherMathStudio and AetherScholar workflows",
+    "contract": "**Requires:** F3, J5. Implement sweep descriptor with dimensions, parameter units, seed policy and resource caps; math exchange for documented formulas and symbolic inputs as data (not eval); scholar artifact with citation metadata, plots, assumptions and reproducibility recipe. **Acceptance:** grid reader fixture retains failed cells and correct parameter order; math adapter rejects unsupported expression rather than approximating secretly; report reproduces same fixture metrics within tolerance using recorded commands. **Adversary:** schema major mismatch, malicious expressions, altered artifact hash, missing reference, unknown unit. Live integrations separately verified and cannot be inferred from local mocks.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-K3",
+    "title": "Scientific 3D visualization and advanced camera tools",
+    "contract": "**Requires:** E5, H5. Add optional PyVista/VTK adapter only if qualified and licensed, preserving CPU painter fallback. Render sphere geometry, orbit tubes, vector fields or density surfaces with explicit physical scale vs illustrative size. Implement camera keyframes, deterministic interpolation and orthographic/perspective comparison. **Acceptance:** projection of known geometry agrees with independent camera fixture; frame sequence reproducible within pixel tolerance on same renderer; data remains unchanged by render; CPU mode covers all required scientific views; optional adapter capability detection tested. **Adversary:** missing driver, huge mesh, precision loss, nonuniform scaling, false surface realism. Use procedural assets or licensed textures with exact source and scale disclosure.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-K4",
+    "title": "Scientific animation editor and film production",
+    "contract": "**Requires:** K3, F2. Add local timeline tracks for camera, annotation, chart cursor, visibility and chapter titles; render from one or several immutable run bundles with explicit time mapping. Presets: Kepler laws, binary barycenter, rotating-frame dynamics and observation geometry. **Acceptance:** 60-second multi-scene film has expected frame count, correct scene boundaries and no discontinuity hidden by camera interpolation; selected annotated values match underlying samples; output replay matches same timeline; project save/reopen preserves keyframes. **Adversary:** stale run hash, invalid time mapping, skipped frame, cancelled encoder, text overlaps. No generated explanatory claims absent from verified run metrics.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-K5",
+    "title": "Scientific report packaging and ecosystem integration audit",
+    "contract": "**Requires:** K1–K4. Build portable report bundle with figures, movie, sources, model assumptions, data checksums, solver parameters, error tables and reproduction commands. Validate external adapters by explicit capability negotiation; optional report markdown/HTML generated without remote assets. **Acceptance:** independent reader opens complete report offline and reproduces a selected experiment; every artifact checksum matches; captions and time units agree; unsupported sibling capability clear; no undocumented dependencies. **Adversary:** zip traversal, broken link, wrong figure/run association, obsolete source version, license conflict. Evidence distinguishes interface fixture pass from actual cross-repo end-to-end pass.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-L1",
+    "title": "Profiling, memory layout and CPU parallel ensembles",
+    "contract": "**Requires:** H5, J3, K5. Profile actual workloads before changing kernel. Separate vectorized force improvement from ensemble parallelism; deterministic run IDs and order, process isolation, configurable worker count and BLAS thread limits. Preserve scalar baseline and bounded allocation. **Acceptance:** 32 fixed seeds produce identical per-run results within same-environment deterministic contract for serial vs parallel; no dropped failures, peak memory measured and cap enforced; benchmark end-to-end and computation-only with same physics; target ≥1.5× throughput on 4 physical cores for sufficiently independent ensemble, disclose if missed. **Adversary:** oversubscription, Windows spawn, cancellation, worker crash, changed random streams. No performance claim without observed distribution.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-L2",
+    "title": "Approximate tree gravity and controlled error",
+    "contract": "**Requires:** L1. Implement or reuse validated Barnes–Hut octree with bounded leaf capacity, stable construction and opening criterion; explicit softening semantics, direct near interactions and deterministic mode. Avoid self-force, handle coincident points with bounded depth. Approximate method separate from direct reference and not default for conservation-grade work. **Acceptance:** on prespecified clustered and uniform 1024-body fixtures compare forces against direct oracle, report RMS and max scaled error; target RMS ≤1% at selected opening angle, tighten angle improves aggregate error; trajectory short-time drift measured; runtime and memory scaling recorded. **Adversary:** pathological clustering, cancellation, near-zero true force, self-interaction, tree degeneration, inaccurate momentum conservation. No guaranteed O(N log N) worst-case claim; expose accuracy/performance tradeoff.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-L3",
+    "title": "Optional GPU acceleration",
+    "contract": "**Requires:** L2. Implement optional CUDA/CuPy direct force or batched ensemble backend only after supported hardware and dependency verification. CPU remains authoritative fallback; explicit precision, accumulation order, fast-math and host/device transfer timing. No mandatory GPU build. **Acceptance:** on actual supported device compare float64 forces and smooth trajectory against scalar CPU scaled error ≤1e-10 forces and ≤1e-7 trajectory; if float32 experimental mode, separate predeclared tolerance and label; run identical workloads, include upload/download and warmup in end-to-end report. **Adversary:** no device, out of memory, driver mismatch, nondeterministic reduction, silent precision downgrade. Hardware unavailable means UNVERIFIED, not simulated pass; do not advertise qualified GPU until executed.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-L4",
+    "title": "Large run formats, checkpoint/restart and reproducibility",
+    "contract": "**Requires:** L1–L3. Optional chunked HDF5 or Parquet with metadata and checksums; streaming output, bounded memory and resumable integration with complete solver state or explicitly segmented semantics. Fixed-step checkpoint stores exact step, velocities, force config and backend; adaptive restart recorded as a new segment unless true state restoration supported. **Acceptance:** fixed-step split and uninterrupted runs match same-environment deterministic state arrays; corrupted checkpoint or changed model rejected; large 256-body ×10000-sample fixture written/read in bounded chunks with measured peak memory; schema migration tested. **Adversary:** partial write, disk full, changed step/backend, missing chunk, duplicate timestamp, cancellation. No opaque pickle or silent approximate restart.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  },
+  {
+    "id": "COS-L5",
+    "title": "Advanced numerical qualification and release closure",
+    "contract": "**Requires:** all G1–L4 and preserved F5. Run full matrix including optional backend capability tests, independent references, cross-mode metadata checks, convergence, perturbations, ensemble, export, package and offline tests. Maintain release support table with exact evidence and unavailable hardware/adapters. **Acceptance:** 60/60 requirement groups verified for all mandatory supported scopes; optional absent capability disclosed as UNVERIFIED/not qualified, with CPU fallback verified; no critical failure, no stale evidence, numerical thresholds unchanged; release report includes losses and residual limitations. **Adversary:** intentionally misframed SPK/TLE, wrong model units, hidden approximation, stale checkpoint, skipped matrix lane, benchmark semantics drift. Separate research capability from flight readiness; do not certify operational use. PR only; merge requires authorization.",
+    "status": "UNVERIFIED",
+    "scope": "future",
+    "evidence": []
+  }
+]
