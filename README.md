@@ -5,7 +5,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 [![Version](https://img.shields.io/badge/version-1.0.0rc1-277da1)](pyproject.toml)
 [![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB)](docs/install.md)
-[![Qualification](https://img.shields.io/badge/development%20qualification-6%2F6%20passed-2ea44f)](docs/qualification.md)
+[![Qualification](https://img.shields.io/badge/qualification-6%2F6%20passed-2ea44f)](docs/stable-closure.md)
+[![Tests](https://img.shields.io/badge/tests-140%20passed-2ea44f)](evidence/releases/8def89b-qualification.json)
 [![Runtime](https://img.shields.io/badge/runtime-local%20%7C%20CPU-4c8f95)](docs/install.md)
 
 **A scientific workstation for exploring gravity, orbital dynamics and the observable sky.**
@@ -27,8 +28,8 @@ No mandatory cloud, subscription, GPU, Blender, web service or online ephemeris 
 | Orbital mechanics | Classical elements, conic classification, Kepler anomaly solvers, analytic comparisons, DOP853 and velocity Verlet |
 | N-body | Direct Newtonian forces, unequal binaries, massless tracers, barycentric frames, conservation diagnostics, terminal contact guards |
 | Astronomy | Builtin Astropy ephemerides, explicit UTC/TAI/TT/TDB, IERS coverage, geometric ICRS states and apparent local sky |
-| Scientific studio | CPU 3D orbital projection, editable projects, timeline, body inspection, background computation, cancellation, plots and parameter sweeps |
-| Reproducibility | Immutable SI results, deterministic canonical project identity, checksums, CSV/NPZ/JSON bundles and validated import |
+| Scientific studio | CPU 3D orbital projection, editable projects, timeline, body inspection, background computation and export, cancellation, wrapped/unwrapped angular plots, parameter sweeps and cached CPU rendering |
+| Reproducibility | Immutable SI results, deterministic canonical project identity, checksums, transactional CSV/NPZ/JSON bundles, diagnostic-table reconciliation and validated import |
 | Publication | SVG/PNG scientific figures and real FFmpeg H.264 movies |
 | Ecosystem | Local trajectory, grid, mathematical descriptor, physics initial state and reproducibility envelopes; live sibling integration is not certified |
 
@@ -88,7 +89,7 @@ The desktop editor, viewport, scientific plots and time cursor share the immutab
 | Inclined orbit · unequal binary · test particle | Earth–Moon geometry |
 | Planetary system · step convergence · barycentric translation | Sun horizon · planet sky |
 
-Actual qualification screenshots (binary, inclined, convergence and sky at 100% and 150% DPI) and the validated movie can be downloaded from [the CI artifact collection](https://github.com/SaridakisStamatisChristos/AetherCosmos/actions/runs/47362255321). The banner above is an original schematic illustration, not a screenshot.
+Actual qualification screenshots (binary, inclined, convergence and sky at 100% and 150% DPI) and the validated movie can be downloaded from [the CI artifact collection](https://github.com/SaridakisStamatisChristos/AetherCosmos/actions/runs/47371952356). The banner above is an original schematic illustration, not a screenshot.
 
 ### CLI
 
@@ -125,7 +126,11 @@ Geometric ephemerides and observer-dependent apparent sky coordinates are distin
 
 <img src="docs/assets/benchmark.svg" width="100%" alt="Measured N-body integration benchmark, 2 through 256 bodies">
 
-The fully executed development revision `f7687a7` passed **93 tests per scientific lane**, four Windows/Ubuntu Python combinations and the extended benchmark job. Each desktop lane installed offline, built and installed a fresh wheel, validated a real 1920×1080 30 FPS H.264 movie and checked first/middle/last frame positions. Independent pinned NASA/JPL comparisons passed at the specified epochs.
+The [RC-to-stable campaign](docs/stable-closure.md) adds six engineering batches covering acceptance audit, numerical verification, storage recovery, desktop workflows, performance optimization and revision-bound qualification.
+
+<img src="docs/assets/closure-qualification.svg" width="100%" alt="140 passing tests, four hosted viewport measurements and same-work scene benchmark">
+
+**140 tests passed in each of five scientific jobs; all six CI jobs green.** Each native lane installed offline, built and installed a fresh wheel, exercised documented CLI commands and validated a 1920×1080 30 FPS H.264 movie with independent first/middle/last frame checks.
 
 | Reference | Observed error | Limit |
 |---|---:|---:|
@@ -134,7 +139,11 @@ The fully executed development revision `f7687a7` passed **93 tests per scientif
 | Sun | 0.00009870° | 1° |
 | Moon | 0.00024883° | 1° |
 
-The Windows 3.11 hosted viewport median missed the proposed 30 FPS target (23.6 FPS); the other lanes reached 39–51 FPS. Hosted runners are not the reference laptop. See [qualification report](docs/qualification.md), [numerics](docs/numerics.md) and [limitations](docs/limitations.md). Green CI is not a blanket 30/30 atomic acceptance certification.
+Pinned NASA/JPL comparisons repeated successfully. All four hosted desktop lanes met 30 FPS / 50 ms paint targets using 1,984–2,000 trail vertices. Equal-work pure scene calculation was **1.75× faster** (0.862 → 0.492 ms); not an end-to-end UI speedup. The adaptive 1,024-sample orbit took 1.226 s against a proposed 1 s target.
+
+[Latest qualification matrix](https://github.com/SaridakisStamatisChristos/AetherCosmos/actions/runs/47371952356) · [Measured results](evidence/releases/8def89b-qualification.json) · [Atomic ledger](evidence/stable/contracts.json)
+
+**Release status:** 1.0.0rc1 with CI-qualified closure changes. Physical reference desktop measurements, independent 30/30 signoff and final manual visual review remain open. Green CI does not by itself certify stable v1.0.0.
 
 ## Development roadmap
 
@@ -159,7 +168,8 @@ The **complete original [A–L master specification](docs/AetherCosmos-Master-Im
 | [Numerics](docs/numerics.md) | Scientific models and verification methods |
 | [Astronomy](docs/astronomy.md) | Frames, time, provenance and pinned references |
 | [Studio](docs/studio.md) / [Exports](docs/exports.md) | GUI and publication workflows |
-| [Qualification](docs/qualification.md) / [Requirements ledger](evidence/requirements.json) | Reproducible evidence and open requirements |
+| [Qualification](docs/qualification.md) / [Closure campaign](docs/stable-closure.md) | Historical and current evidence, reference-PC runner |
+| [Atomic acceptance ledger](evidence/stable/contracts.json) / [Requirements ledger](evidence/requirements.json) | 30 initial groups and 139 acceptance clauses |
 | [Master specification](docs/AetherCosmos-Master-Implementation-Handoff.md) / [Roadmap](docs/roadmap.md) | All 60 campaign contracts |
 | [Limitations](docs/limitations.md) | Scientific and release constraints |
 
